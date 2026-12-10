@@ -14,7 +14,7 @@ function ProblemPane({ problem }) {
 
 	const metaData = useMemo(() => parseMetaData(problem), [problem]);
 
-	const html = problem?.content || "<p class='text-gray-400'>No description available.</p>";
+	const html = problem?.content || "<p class='text-muted'>No description available.</p>";
 
 	const openSubmissionTab = () => {
 		const submissionTab = { id: "submission", label: "Submission", closable: true };
@@ -116,7 +116,7 @@ function ProblemPane({ problem }) {
 	};
 
 	return (
-		<div className='h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/30'>
+		<div className='h-full flex flex-col bg-vs-bg'>
 			{/* Tab Header */}
 			<TabsHeader
 				tabs={tabs}
@@ -136,7 +136,7 @@ function ProblemPane({ problem }) {
 						<ProblemDescription html={html} />
 
 						{/* Test Runner Section */}
-						<div className='border-t border-gray-800 bg-[#0f0f0f]'>
+						<div className='border-t border-vs-border'>
 							<TestRunnerPane
 								problem={problem}
 								onSubmit={handleSubmit}

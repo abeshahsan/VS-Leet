@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getDifficultyStyles } from "../utils/ui.js";
 import ProblemPane from "./problem-pane";
+import Icon from "./parts/Icon";
 
 export default function ProblemSession({ data, onBack }) {
 	const problem = data?.question;
@@ -60,29 +61,26 @@ export default function ProblemSession({ data, onBack }) {
 	}, [problem?.titleSlug, defaultLang]);
 
 	return (
-		<div className='h-full flex flex-col bg-[#0d1117] text-gray-200'>
+		<div className='h-full flex flex-col bg-vs-bg text-vs-fg'>
 			{/* Header */}
-			<div className='flex items-center justify-between p-4 border-b border-blue-500/20 bg-gradient-to-r from-slate-900/95 via-blue-900/20 to-purple-900/20 backdrop-blur-sm shadow-xl'>
-				<div className='flex items-center gap-4'>
+			<div className='flex items-center justify-between gap-4 px-4 py-3 bg-vs-header border-b border-vs-border'>
+				<div className='flex items-center gap-3 min-w-0'>
 					{onBack && (
 						<button
 							onClick={onBack}
-							className='text-sm px-4 py-2 rounded-lg bg-gradient-to-r from-slate-700 to-slate-600 hover:from-blue-600 hover:to-cyan-600 border border-slate-500/50 hover:border-blue-400/50 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-blue-500/30 hover:scale-105'
+							className='btn-secondary text-sm px-2 py-1 rounded flex items-center gap-1'
 						>
-							← Back
+							<Icon name='chevron-left' size={14} />
+							Back
 						</button>
 					)}
-					<div className='flex items-center gap-3'>
-						<h2 className='text-xl font-bold bg-gradient-to-r from-blue-400 via-cyan-300 to-purple-400 bg-clip-text text-transparent'>
+					<div className='flex items-baseline gap-3 min-w-0'>
+						<h2 className='text-lg font-semibold text-vs-fg truncate'>
 							{problem?.questionFrontendId ? `${problem.questionFrontendId}. ` : ""}
 							{problem?.title || "Problem"}
 						</h2>
 						{problem?.difficulty && (
-							<span
-								className={`px-3 py-1.5 text-xs font-bold rounded-full border shadow-lg ${getDifficultyStyles(
-									problem.difficulty
-								)}`}
-							>
+							<span className={`text-sm ${getDifficultyStyles(problem.difficulty)}`}>
 								{problem.difficulty}
 							</span>
 						)}
@@ -90,12 +88,13 @@ export default function ProblemSession({ data, onBack }) {
 				</div>
 
 				{/* Language selector */}
-				<div className='flex items-center gap-3'>
+				<div className='flex items-center gap-2 shrink-0'>
 					{codeSnippets.length > 0 && (
 						<>
-							<label className='text-sm text-cyan-400 font-semibold'>Language:</label>
+							<label htmlFor='vsleet-language' className='text-sm text-vs-muted'>Language</label>
 							<select
-								className='bg-gradient-to-br from-slate-800 to-slate-900 border border-blue-500/40 text-cyan-100 text-sm rounded-lg px-4 py-2 min-w-[120px] focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 font-medium cursor-pointer'
+								id='vsleet-language'
+								className='select text-sm rounded px-2 py-1 min-w-[120px] cursor-pointer'
 								value={langSlug || ""}
 								onChange={(e) => {
 									const val = e.target.value;
@@ -112,11 +111,7 @@ export default function ProblemSession({ data, onBack }) {
 								}}
 							>
 								{codeSnippets.map((c) => (
-									<option
-										key={c.langSlug}
-										value={c.langSlug}
-										className='bg-slate-800 text-gray-100'
-									>
+									<option key={c.langSlug} value={c.langSlug}>
 										{c.lang}
 									</option>
 								))}

@@ -16,23 +16,76 @@
   --error: var(--vscode-errorForeground, #f14c4c);
   --warning: var(--vscode-editorWarning-foreground, #cca700);
   --info: var(--vscode-editorInfo-foreground, #75beff);
-  --success: var(--vscode-testing-iconPassed, #89d185);
-  --danger: var(--vscode-testing-iconFailed, #f14c4c);
+  --success: var(--vscode-charts-green, #89d185); /* testing-iconPassed is a pale icon colour, hard to read as text on light themes */
+  --danger: var(--vscode-errorForeground, #f14c4c); /* text, so the theme's error text colour, not the icon colour */
 
   /* Controls */
   --btn-bg: var(--vscode-button-background, #0e639c);
   --btn-fg: var(--vscode-button-foreground, #ffffff);
   --btn-hover-bg: var(--vscode-button-hoverBackground, #1177bb);
+  --btn-border: var(--vscode-button-border, transparent);
   --input-bg: var(--vscode-input-background, #3c3c3c);
   --input-fg: var(--vscode-input-foreground, #d4d4d4);
   --badge-bg: var(--vscode-badge-background, #4d4d4d);
   --badge-fg: var(--vscode-badge-foreground, #ffffff);
+
+  /* Surfaces (header strips, cards) */
+  --header-bg: var(--vscode-sideBar-background, #252526);
+  --widget-border: var(--vscode-widget-border, var(--border));
+  --code-bg: var(--vscode-textCodeBlock-background, #2b2b2b);
+  --hover-bg: var(--vscode-list-hoverBackground, #2a2d2e);
+  --toolbar-hover-bg: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+
+  /* Tabs */
+  --tab-active-fg: var(--vscode-panelTitle-activeForeground, #e7e7e7);
+  --tab-inactive-fg: var(--vscode-panelTitle-inactiveForeground, #9d9d9d);
+  --tab-active-border: var(--vscode-panelTitle-activeBorder, #e7e7e7);
+
+  /* Secondary buttons (Run, Add Case, Back) */
+  --btn2-bg: var(--vscode-button-secondaryBackground, #3a3d41);
+  --btn2-fg: var(--vscode-button-secondaryForeground, #ffffff);
+  --btn2-hover-bg: var(--vscode-button-secondaryHoverBackground, #45494e);
+  --btn2-border: var(--vscode-button-secondaryBorder, var(--btn-border)); /* some themes outline secondary buttons instead of filling them */
+
+  /* Inputs and selects */
+  --input-border: var(--vscode-input-border, transparent);
+  --input-placeholder: var(--vscode-input-placeholderForeground, #a6a6a6);
+  --focus: var(--vscode-focusBorder, #007fd4);
+  --dropdown-bg: var(--vscode-dropdown-background, #3c3c3c);
+  --dropdown-fg: var(--vscode-dropdown-foreground, #f0f0f0);
+  --dropdown-border: var(--vscode-dropdown-border, #3c3c3c);
+
+  /* Difficulty (LeetCode's green / yellow / red, in the theme's chart colours) */
+  --easy: var(--vscode-charts-green, #89d185);
+  --medium: var(--vscode-charts-yellow, #cca700);
+  --hard: var(--vscode-charts-red, #f14c4c);
+
+  /* Error box */
+  --error-bg: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  --error-border: var(--vscode-inputValidation-errorBorder, #be1100);
+
+  /* Fonts */
+  --font: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --font-size: var(--vscode-font-size, 13px);
+  --mono: var(--vscode-editor-font-family, Consolas, "Courier New", monospace);
+  --mono-size: var(--vscode-editor-font-size, 14px);
 }
 
 /* App-wide surfaces */
 body, #root, .bg-editor {
   background: var(--bg);
   color: var(--fg);
+}
+
+body {
+  font-family: var(--font);
+  padding: 0; /* VS Code gives webviews 0 20px; the bars run edge to edge, content has its own padding */
+}
+
+/* Keyboard focus, drawn the way VS Code draws it */
+:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
 }
 
 .panel {
@@ -65,7 +118,7 @@ body, #root, .bg-editor {
 .btn {
   background: var(--btn-bg);
   color: var(--btn-fg);
-  border: 1px solid transparent;
+  border: 1px solid var(--btn-border);
 }
 .btn:hover { background: var(--btn-hover-bg); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -77,37 +130,73 @@ body, #root, .bg-editor {
 }
 .btn-outline:hover { border-color: var(--fg); }
 
-.chip { background: var(--badge-bg); color: var(--badge-fg); }
-.chip-success { border: 1px solid var(--success); color: var(--success); background: transparent; }
-.chip-danger  { border: 1px solid var(--danger);  color: var(--danger);  background: transparent; }
-.chip-info    { border: 1px solid var(--info);    color: var(--info);    background: transparent; }
+.btn-secondary {
+  background: var(--btn2-bg);
+  color: var(--btn2-fg);
+  border: 1px solid var(--btn2-border);
+}
+.btn-secondary:hover { background: var(--btn2-hover-bg); }
+.btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.code-surface {
+/* Small icon-only button (remove case, close) */
+.btn-icon {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.btn-icon:hover { background: var(--toolbar-hover-bg); color: var(--fg); }
+.btn-icon.danger:hover { color: var(--error); }
+
+/* Text fields and selects */
+.input {
   background: var(--input-bg);
   color: var(--input-fg);
+  border: 1px solid var(--input-border);
+}
+.input::placeholder { color: var(--input-placeholder); }
+.input:focus { outline: 1px solid var(--focus); outline-offset: -1px; }
+
+.select {
+  background: var(--dropdown-bg);
+  color: var(--dropdown-fg);
+  border: 1px solid var(--dropdown-border);
+}
+.select:focus { outline: 1px solid var(--focus); outline-offset: -1px; }
+
+.error-box {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--fg);
+}
+
+.font-mono { font-family: var(--mono); }
+
+.code-surface {
+  background: var(--code-bg);
+  color: var(--fg);
+  font-family: var(--mono);
   border: 1px solid var(--border);
 }
 
 .leetcode-content {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font);
 }
 
 .leetcode-content pre {
   @apply rounded-lg p-3 my-3 overflow-x-auto;
-  background: var(--input-bg);
-  color: var(--input-fg);
+  background: var(--code-bg);
+  color: var(--fg);
   border: 1px solid var(--border);
-  font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
+  font-family: var(--mono);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .leetcode-content code:not(pre code) {
-  @apply px-1.5 py-0.5 rounded text-sm;
-  background: var(--panel-bg);
-  color: var(--info);
-  border: 1px solid var(--border);
-  font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
+  @apply px-1 py-0.5 rounded text-sm;
+  background: var(--code-bg);
+  color: var(--fg);
+  font-family: var(--mono);
 }
 
 .leetcode-content strong {
@@ -200,57 +289,4 @@ body, #root, .bg-editor {
 
 .animate-spin {
   animation: spin 1s linear infinite;
-}
-
-/* Fade in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-out forwards;
-}
-
-/* Bounce animation for success */
-@keyframes bounce {
-  0%, 20%, 53%, 80%, 100% {
-    animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
-    transform: translate3d(0,0,0);
-  }
-  40%, 43% {
-    animation-timing-function: cubic-bezier(0.755, 0.050, 0.855, 0.060);
-    transform: translate3d(0, -30px, 0);
-  }
-  70% {
-    animation-timing-function: cubic-bezier(0.755, 0.050, 0.855, 0.060);
-    transform: translate3d(0, -15px, 0);
-  }
-  90% {
-    transform: translate3d(0,-4px,0);
-  }
-}
-
-.animate-bounce {
-  animation: bounce 2s infinite;
-}
-
-/* Pulse animation for loading */
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

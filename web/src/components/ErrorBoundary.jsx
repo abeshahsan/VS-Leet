@@ -1,4 +1,6 @@
 import { Component } from "react";
+import Icon from "./parts/Icon";
+import { CodeBox } from "./parts/result-parts";
 
 class ErrorBoundary extends Component {
 	constructor(props) {
@@ -17,27 +19,25 @@ class ErrorBoundary extends Component {
 	render() {
 		if (this.state.hasError) {
 			return (
-				<div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-950 via-red-950/30 to-slate-950">
-					<div className="text-center max-w-md p-8">
-						<div className="text-6xl mb-4">⚠️</div>
-						<h1 className="text-2xl font-bold text-red-400 mb-3">Something Went Wrong</h1>
-						<p className="text-gray-400 mb-6">
-							The application encountered an unexpected error. Please try refreshing the webview.
+				<div className='min-h-screen flex items-center justify-center px-6 bg-vs-bg text-vs-fg'>
+					<div role='alert' className='w-full max-w-md'>
+						<h1 className='flex items-center gap-2 text-base font-semibold text-vs-failed'>
+							<Icon name='error' />
+							Something went wrong
+						</h1>
+						<p className='mt-2 text-sm text-vs-muted'>
+							This page hit an unexpected error. Reload it to try again.
 						</p>
 						<button
 							onClick={() => window.location.reload()}
-							className="px-6 py-3 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white rounded-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-red-500/30"
+							className='btn mt-4 px-3 py-1 text-sm rounded'
 						>
 							Reload
 						</button>
 						{this.state.error && (
-							<details className="mt-6 text-left">
-								<summary className="text-sm text-gray-500 cursor-pointer hover:text-gray-400">
-									Error Details
-								</summary>
-								<pre className="mt-2 text-xs bg-slate-900/50 p-3 rounded border border-red-500/30 text-red-300 overflow-auto max-h-40">
-									{this.state.error.toString()}
-								</pre>
+							<details className='mt-6'>
+								<summary className='text-xs text-vs-muted cursor-pointer'>Error details</summary>
+								<CodeBox className='mt-2 max-h-40 overflow-auto'>{this.state.error.toString()}</CodeBox>
 							</details>
 						)}
 					</div>

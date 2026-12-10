@@ -3,6 +3,7 @@ import { parseMetaData, parseExampleTestcases } from "../utils/ui.js";
 import FunctionSignature from "./parts/FunctionSignature.jsx";
 import TestCaseEditor from "./parts/TestCaseEditor.jsx";
 import RemoteResults from "./parts/RemoteResults.jsx";
+import Icon from "./parts/Icon.jsx";
 
 export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false }) {
 	const metaData = useMemo(() => parseMetaData(problem), [problem]);
@@ -53,6 +54,7 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 		});
 	}
 
+
 	useEffect(() => {
 		function handler(e) {
 			const msg = e.detail || e.data;
@@ -76,33 +78,24 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 
 	return (
 		<>
-			<div className='h-full flex flex-col bg-gradient-to-br from-slate-900/30 to-blue-950/20'>
-				<div className='panel-header p-4 bg-gradient-to-r from-slate-900/60 via-purple-900/20 to-slate-900/60 backdrop-blur-sm border-b border-purple-500/20'>
-					<div className='flex items-center justify-between mb-3'>
-						<h3 className='text-lg font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent flex items-center gap-2'>
-							<span>🧪</span> Test Cases
-						</h3>
+			<div className='h-full flex flex-col'>
+				<div className='px-4 pt-4 pb-3'>
+					<div className='flex items-center justify-between gap-3 mb-3'>
+						<h3 className='text-base font-semibold'>Test Cases</h3>
 						<div className='flex gap-2'>
-							<button
-								onClick={addTestcase}
-								className='px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-slate-700 to-slate-600 hover:from-purple-600 hover:to-pink-600 border border-slate-500/50 hover:border-purple-400/50 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-purple-500/30 hover:scale-105 active:scale-95'
-							>
-								<span className='text-base font-bold'>+</span>
-								Add Case
-							</button>
 							<button
 								onClick={runRemote}
 								disabled={!problem || testcases.length === 0 || remoteRunning}
-								className='px-5 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-green-500/40 hover:scale-105 active:scale-95'
+								className='btn-secondary px-3 py-1 text-sm rounded flex items-center gap-1.5'
 							>
 								{remoteRunning ? (
 									<>
-										<div className='animate-spin h-3 w-3 border-2 border-current border-t-transparent rounded-full'></div>
-										Running...
+										<span className='animate-spin h-3 w-3 border-2 border-current border-t-transparent rounded-full' aria-hidden='true'></span>
+										Running…
 									</>
 								) : (
 									<>
-										<span>▶</span>
+										<Icon name='play' size={12} />
 										Run Code
 									</>
 								)}
@@ -110,16 +103,16 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 							<button
 								onClick={onSubmit}
 								disabled={!problem || isSubmitting}
-								className='px-5 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-blue-500/40 hover:scale-105 active:scale-95'
+								className='btn px-3 py-1 text-sm rounded flex items-center gap-1.5'
 							>
 								{isSubmitting ? (
 									<>
-										<span className='animate-spin'>⏳</span>
-										Submitting...
+										<span className='animate-spin h-3 w-3 border-2 border-current border-t-transparent rounded-full' aria-hidden='true'></span>
+										Submitting…
 									</>
 								) : (
 									<>
-										<span>📤</span>
+										<Icon name='upload' size={14} />
 										Submit
 									</>
 								)}
@@ -129,7 +122,7 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 					<FunctionSignature metaData={metaData} />
 				</div>
 
-				<div className='flex-1 overflow-auto p-4'>
+				<div className='flex-1 overflow-auto px-4 pb-4'>
 					<TestCaseEditor
 						testcases={testcases}
 						examples={examples}
@@ -141,11 +134,9 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 				</div>
 
 				{remoteResults && (
-					<div className='border-t border-purple-500/20 bg-gradient-to-br from-slate-900/80 via-purple-900/20 to-slate-900/80 backdrop-blur-sm'>
+					<div className='border-t border-vs-border'>
 						<div className='p-4'>
-							<div className='text-lg font-bold mb-3 flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent'>
-								<span className='text-cyan-400'>📊</span> Results
-							</div>
+							<h3 className='text-base font-semibold mb-3'>Results</h3>
 							<RemoteResults
 								remoteResults={remoteResults}
 								testcases={testcases}

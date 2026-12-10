@@ -1,7 +1,17 @@
 import { getStatusClass, getLikePercentage } from "../../utils/ui.js";
+import Icon from "./Icon";
 
 function computeStatus(problem) {
 	return problem?.status === "ac" ? "Solved" : problem?.status === "notac" ? "Attempted" : "";
+}
+
+// Numbers in the text colour, their labels muted.
+function Stat({ value, label }) {
+	return (
+		<span>
+			<span className='text-vs-fg'>{value}</span> <span className='text-vs-muted'>{label}</span>
+		</span>
+	);
 }
 
 export default function ProblemHeader({ problem }) {
@@ -11,67 +21,32 @@ export default function ProblemHeader({ problem }) {
 	const likePct = getLikePercentage(likes, dislikes);
 
 	return (
-		<div className='border-b border-blue-500/20 p-5 bg-gradient-to-br from-slate-900/60 via-blue-900/20 to-purple-900/20 backdrop-blur-sm'>
-			{/* Status Badge */}
-			<div className='flex items-center justify-between'>
-				<div />
-				<div className='flex items-center gap-2'>
-					<span
-						className={`px-3 py-1.5 text-xs font-bold rounded-lg border shadow-lg ${
-							status === "Solved"
-								? "bg-gradient-to-r from-green-500/20 to-emerald-500/20 border-green-400/50 text-green-300"
-								: status === "Attempted"
-								? "bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border-yellow-400/50 text-yellow-300"
-								: "bg-gradient-to-r from-gray-500/20 to-slate-500/20 border-gray-400/50 text-gray-300"
-						} ${getStatusClass(status)}`}
-					>
+		<div className='px-4 py-3 border-b border-vs-border'>
+			{/* Stats, with the status at the end */}
+			<div className='flex flex-wrap items-center gap-x-5 gap-y-1 text-sm'>
+				{problem?.acRate && <Stat value={`${parseFloat(problem.acRate).toFixed(1)}%`} label='acceptance' />}
+				{(likes > 0 || dislikes > 0) && (
+					<Stat value={likes.toLocaleString("en-US")} label={`likes (${likePct}%)`} />
+				)}
+				{problem?.submissions && <Stat value={problem.submissions} label='submissions' />}
+				{status && (
+					<span className={`ml-auto flex items-center gap-1 ${getStatusClass(status)}`}>
+						{status === "Solved" && <Icon name='check' size={14} />}
 						{status}
 					</span>
-				</div>
-			</div>
-
-			{/* Stats Row */}
-			<div className='flex items-center gap-6 text-sm mt-3'>
-				{problem?.acRate && (
-					<div className='flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30'>
-						<span className='text-green-400 text-base'>✓</span>
-						<span className='text-green-300 font-semibold'>
-							{parseFloat(problem.acRate).toFixed(1)}%
-						</span>
-						<span className='text-green-400/70 text-xs'>Accepted</span>
-					</div>
-				)}
-				{(problem?.likes || problem?.dislikes) && (
-					<div className='flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/30'>
-						<span className='text-blue-400'>👍</span>
-						<span className='text-blue-300 font-semibold'>{likePct}%</span>
-						<span className='text-blue-400/70 text-xs'>({problem?.likes || 0} likes)</span>
-					</div>
-				)}
-				{problem?.submissions && (
-					<div className='flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30'>
-						<span className='text-purple-400'>📊</span>
-						<span className='text-purple-300 font-semibold'>{problem.submissions}</span>
-						<span className='text-purple-400/70 text-xs'>submissions</span>
-					</div>
 				)}
 			</div>
 
 			{/* Tags */}
 			{problem?.topicTags && problem.topicTags.length > 0 && (
-				<div className='flex flex-wrap gap-2 mt-4'>
+				<div className='flex flex-wrap gap-1.5 mt-3'>
 					{problem.topicTags.slice(0, 8).map((tag, idx) => (
-						<span
-							key={idx}
-							className='px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-slate-700/50 to-slate-600/50 text-cyan-300 rounded-lg hover:from-cyan-600/30 hover:to-blue-600/30 hover:text-cyan-200 border border-slate-600/50 hover:border-cyan-500/50 cursor-pointer transition-all duration-300 shadow-md hover:shadow-cyan-500/20 hover:scale-105'
-						>
+						<span key={idx} className='px-2 py-0.5 text-xs rounded border border-vs-border text-vs-muted'>
 							{tag.name}
 						</span>
 					))}
 					{problem.topicTags.length > 8 && (
-						<span className='px-3 py-1.5 text-xs text-purple-400 font-semibold'>
-							+{problem.topicTags.length - 8} more
-						</span>
+						<span className='px-1 py-0.5 text-xs text-vs-muted'>+{problem.topicTags.length - 8} more</span>
 					)}
 				</div>
 			)}
