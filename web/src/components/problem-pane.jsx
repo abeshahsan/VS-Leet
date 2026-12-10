@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import TestRunnerPane from "./test-runner-pane";
 import { parseMetaData } from "../utils/ui.js";
 import TabsHeader from "./parts/TabsHeader";
@@ -39,7 +39,15 @@ function ProblemPane({ problem }) {
 			slug: problem?.titleSlug,
 			id: problem?.questionId,
 			langSlug: selected,
+			params: metaData.params.map((p) => p.name),
 		});
+	};
+
+	// Run / Submit from the editor's title bar: the extension asks the page, so the
+	// page stays the one place the test cases live. Refs keep the latest state.
+	const submitRef = useRef(null);
+	submitRef.current = () => {
+		if (!submissionLoading) handleSubmit();
 	};
 
 	// Handle submission responses from VS Code
@@ -92,6 +100,12 @@ function ProblemPane({ problem }) {
 					setSubmissionLoading(false);
 					break;
 				}
+				case "trigger-submit":
+					submitRef.current();
+					break;
+				case "trigger-run":
+					setActiveTab("description");
+					break;
 				case "submitError": {
 					setSubmissionResult({
 						status: "Error",
@@ -127,24 +141,23 @@ function ProblemPane({ problem }) {
 
 			{/* Tab Content */}
 			<div className='flex-1 overflow-hidden'>
-				{activeTab === "description" && (
-					<div className='h-full flex flex-col'>
-						{/* Problem Header Section */}
-						<ProblemHeader problem={problem} />
+				{/* Kept mounted (hidden) on other tabs, so edited test cases survive a tab switch */}
+				<div className={activeTab === "description" ? "h-full flex flex-col" : "hidden"}>
+					{/* Problem Header Section */}
+					<ProblemHeader problem={problem} />
 
-						{/* Problem Description */}
-						<ProblemDescription html={html} />
+					{/* Problem Description */}
+					<ProblemDescription html={html} />
 
-						{/* Test Runner Section */}
-						<div className='border-t border-vs-border'>
-							<TestRunnerPane
-								problem={problem}
-								onSubmit={handleSubmit}
-								isSubmitting={submissionLoading}
-							/>
-						</div>
+					{/* Test Runner Section */}
+					<div className='border-t border-vs-border'>
+						<TestRunnerPane
+							problem={problem}
+							onSubmit={handleSubmit}
+							isSubmitting={submissionLoading}
+						/>
 					</div>
-				)}
+				</div>
 
 				{activeTab === "submission" && (
 					<SubmissionPane

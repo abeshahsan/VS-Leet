@@ -9,6 +9,13 @@ import { stripEditorSupport } from "../utils/editor-support.js";
 import { leetcodeOutputChannel } from "../../output-logger.js";
 import { getSolutionDirectory } from "../utils/directory-manager.js";
 import { getCookies, getCsrfToken } from "../utils/storage-manager.js";
+import { showResult, runBody, submitBody } from "./result-panel.js";
+
+// The solution file a run or submit reads, for the result panel.
+function solutionPath(context, slug, langSlug) {
+	const dir = getSolutionDirectory(context);
+	return dir && slug ? path.join(dir, `${slug}.${slugToExtMap[langSlug]}`) : null;
+}
 
 function getCookieContext(context) {
 	const cookieStr = getCookies(context) || "";
@@ -62,10 +69,12 @@ async function loadTypedCode(context, filename) {
 	});
 }
 
-export async function runRemote(panel, context, { slug, id, langSlug, input }) {
+export async function runRemote(panel, context, { slug, id, langSlug, input, params }) {
 	if (!slug || !langSlug) {
 		throw new Error("Missing required parameters: slug and langSlug");
 	}
+	const filePath = solutionPath(context, slug, langSlug);
+	showResult(filePath, "Run", null);
 
 	try {
 		logger.debug(`[run-remote] Starting with slug=${slug}, lang=${langSlug}`);
@@ -110,6 +119,7 @@ export async function runRemote(panel, context, { slug, id, langSlug, input }) {
 		}
 
 		if (!interpretId) {
+			showResult(filePath, "Run", runBody({ error: "No interpret_id returned" }));
 			panel?.webview.postMessage({ command: "runError", error: "No interpret_id returned" });
 			return;
 		}
@@ -135,14 +145,18 @@ export async function runRemote(panel, context, { slug, id, langSlug, input }) {
 			logger.debug(`[run-remote] No final response - timeout occurred`);
 		}
 
+		showResult(filePath, "Run", runBody(final || { error: "Timeout" }, input, params));
 		panel?.webview.postMessage({ command: "runResponse", data: final || { error: "Timeout" } });
 	} catch (err) {
 		logger.debug(`[run-remote] Error: ${err.message}`);
+		showResult(filePath, "Run", runBody({ error: String(err) }));
 		panel?.webview.postMessage({ command: "runError", error: String(err) });
 	}
 }
 
-export async function submitSolution(panel, context, { slug, id, langSlug }) {
+export async function submitSolution(panel, context, { slug, id, langSlug, params }) {
+	const filePath = solutionPath(context, slug, langSlug);
+	showResult(filePath, "Submit", null);
 	try {
 		logger.debug(`[submit-code] Starting with slug=${slug}, lang=${langSlug}`);
 		const { cookieStr, csrftoken } = getCookieContext(context);
@@ -174,6 +188,7 @@ export async function submitSolution(panel, context, { slug, id, langSlug }) {
 		const submissionId = postObj?.submission_id;
 		if (!submissionId) {
 			logger.debug(`[submit-code] No submission_id returned`);
+			showResult(filePath, "Submit", submitBody({ error: "No submission_id returned" }));
 			panel?.webview.postMessage({ command: "submitError", error: "No submission_id returned" });
 			return;
 		}
@@ -194,9 +209,11 @@ export async function submitSolution(panel, context, { slug, id, langSlug }) {
 		);
 
 		logger.debug(`[submit-code] Final result: ${JSON.stringify(final, null, 2)}`);
+		showResult(filePath, "Submit", submitBody(final || { error: "Timeout" }, params));
 		panel?.webview.postMessage({ command: "submitResponse", data: final || { error: "Timeout" } });
 	} catch (err) {
 		logger.debug(`[submit-code] Error: ${err.message}`);
+		showResult(filePath, "Submit", submitBody({ error: String(err) }));
 		panel?.webview.postMessage({ command: "submitError", error: String(err) });
 	}
 }
@@ -256,7 +273,7 @@ async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFin
 	return null;
 }
 
-const slugToExtMap = {
+export const slugToExtMap = {
 	cpp: "cpp",
 	java: "java",
 	python: "py",

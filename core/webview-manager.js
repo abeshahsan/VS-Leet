@@ -7,6 +7,7 @@ import { openProblemFromSlug } from "./services/problem-service.js";
 import logger from "./logger.js";
 import { setDefaultLanguage } from "./utils/storage-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
+import { setOpenProblem } from "./editor-actions.js";
 
 let panel;
 let _provider; // Store provider reference for login refresh
@@ -17,6 +18,10 @@ export function setProvider(provider) {
 
 export function setPanel(panelInstance) {
 	panel = panelInstance;
+}
+
+export function getPanel() {
+	return panel;
 }
 
 export function createOrShowWebview(context) {
@@ -79,6 +84,7 @@ export function _attachWebviewHandlers(panelInstance, context) {
 function _attachDisposeHandler(panelInstance) {
 	panelInstance.onDidDispose(() => {
 		panel = undefined;
+		setOpenProblem(null, null);
 	}, null, []);
 }
 

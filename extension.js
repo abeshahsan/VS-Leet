@@ -7,6 +7,8 @@ import { initializeSolutionDirectory } from "./core/utils/directory-manager.js";
 import { WebviewSerializer } from "./core/webview-serializer.js";
 import { leetcodeOutputChannel } from "./output-logger.js";
 import { getCookies } from "./core/utils/storage-manager.js";
+import { registerEditorActions } from "./core/editor-actions.js";
+import { registerResultPanel } from "./core/services/result-panel.js";
 
 
 export async function activate(context) {
@@ -37,6 +39,8 @@ export async function activate(context) {
 		// 4. Register Commands
 		// Register commands before any async initialization
 		registerCommands(context, provider);
+		registerEditorActions(context);
+		registerResultPanel(context);
 
 		// 5. Logic Triggers
 		// Refresh sidebar authentication status

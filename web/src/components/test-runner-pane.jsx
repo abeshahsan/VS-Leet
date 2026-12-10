@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseMetaData, parseExampleTestcases } from "../utils/ui.js";
 import FunctionSignature from "./parts/FunctionSignature.jsx";
 import TestCaseEditor from "./parts/TestCaseEditor.jsx";
@@ -51,9 +51,15 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 			slug: problem?.titleSlug,
 			langSlug: selected,
 			input: formattedInput,
+			params: metaData.params.map((p) => p.name),
 		});
 	}
 
+	// Run from the editor's title bar (see problem-pane); the ref keeps the latest test cases.
+	const runRef = useRef(null);
+	runRef.current = () => {
+		if (!remoteRunning) runRemote();
+	};
 
 	useEffect(() => {
 		function handler(e) {
@@ -63,6 +69,9 @@ export default function TestRunnerPane({ problem, onSubmit, isSubmitting = false
 				case "runResponse":
 					setRemoteResults({ type: "response", data: msg.data });
 					setRemoteRunning(false);
+					break;
+				case "trigger-run":
+					runRef.current();
 					break;
 				case "runError":
 					setRemoteResults({ type: "error", error: msg.error });

@@ -35,12 +35,69 @@
 		"color": "#1e1e1e",
 		"theme": "dark"
 	},
-	"activationEvents": [
-		
-	],
+	"activationEvents": [],
 	"main": "./dist/extension.js",
 	"contributes": {
-		"commands": [],
+		"commands": [
+			{
+				"command": "vs-leet.runSolution",
+				"title": "Run Code",
+				"category": "VS-Leet",
+				"icon": {
+					"dark": "resources/editor/run-dark.svg",
+					"light": "resources/editor/run-light.svg"
+				},
+				"enablement": "vsLeet.hasProblem"
+			},
+			{
+				"command": "vs-leet.submitSolution",
+				"title": "Submit",
+				"category": "VS-Leet",
+				"icon": {
+					"dark": "resources/editor/submit-dark.svg",
+					"light": "resources/editor/submit-light.svg"
+				},
+				"enablement": "vsLeet.hasProblem"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "vs-leet.runSolution",
+					"when": "resourcePath in vsLeet.solutionPaths",
+					"group": "navigation@-2"
+				},
+				{
+					"command": "vs-leet.submitSolution",
+					"when": "resourcePath in vsLeet.solutionPaths",
+					"group": "navigation@-1"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "vs-leet.runSolution",
+					"when": "vsLeet.hasProblem"
+				},
+				{
+					"command": "vs-leet.submitSolution",
+					"when": "vsLeet.hasProblem"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"command": "vs-leet.runSolution",
+				"key": "ctrl+'",
+				"mac": "cmd+'",
+				"when": "editorTextFocus && resourcePath in vsLeet.solutionPaths"
+			},
+			{
+				"command": "vs-leet.submitSolution",
+				"key": "ctrl+shift+'",
+				"mac": "cmd+shift+'",
+				"when": "editorTextFocus && resourcePath in vsLeet.solutionPaths"
+			}
+		],
 		"viewsContainers": {
 			"activitybar": [
 				{
@@ -139,6 +196,9 @@
 					"description": "Custom workspace folder path for solutions"
 				}
 			}
+		},
+		"configurationDefaults": {
+			"comments.openView": "never"
 		}
 	},
 	"scripts": {

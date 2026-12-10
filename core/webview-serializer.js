@@ -3,6 +3,7 @@ import { getWebviewHtml } from "./services/webview-template.js";
 import { openProblemFromSlug } from "./services/problem-service.js";
 import { setLastProblemSlug, getLastProblemSlug } from "./utils/storage-manager.js";
 import logger from "./logger.js";
+import { setOpenProblem } from "./editor-actions.js";
 
 /**
  * Webview serializer to restore the last opened problem when VS Code restarts
@@ -38,6 +39,7 @@ export class WebviewSerializer {
 				if (this._setPanelCallback) {
 					this._setPanelCallback(null);
 				}
+				setOpenProblem(null, null);
 			});
 
 			// Get last problem from centralized storage (prefer state, fallback to storage)
@@ -85,6 +87,8 @@ export async function saveWebviewState(panel, problemSlug, context) {
 		// Also save to centralized storage as fallback
 		if (context) {
 			await setLastProblemSlug(context, problemSlug);
+			// Show the editor's Run / Submit buttons on this problem's solution files
+			setOpenProblem(context, problemSlug);
 		}
 		
 		logger.debug(`Saved webview state: ${problemSlug}`);
