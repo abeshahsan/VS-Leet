@@ -17,6 +17,8 @@ export async function openProblemFromSlug(context, slug, panel) {
 		panel?.reveal(vscode.ViewColumn.One);
 	} catch (err) {
 		vscode.window.showErrorMessage(`Failed to fetch problem: ${err.message || err}`);
+		// Tell the page too; otherwise it keeps showing "Loading problem…".
+		panel?.webview.postMessage({ command: "problemDetailsError", error: `Failed to fetch problem: ${err.message || err}` });
 		throw err;
 	}
 }
