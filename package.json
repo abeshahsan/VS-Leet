@@ -60,9 +60,20 @@
 					"light": "resources/editor/submit-light.svg"
 				},
 				"enablement": "vsLeet.hasProblem"
+			},
+			{
+				"command": "vs-leet.signInWithCookie",
+				"title": "Sign In with Cookie",
+				"category": "VS-Leet"
 			}
 		],
 		"menus": {
+			"view/title": [
+				{
+					"command": "vs-leet.signInWithCookie",
+					"when": "view == vs-leet.problemsView && !vs-leet.loggedIn"
+				}
+			],
 			"editor/title": [
 				{
 					"command": "vs-leet.runSolution",
@@ -83,6 +94,10 @@
 				{
 					"command": "vs-leet.submitSolution",
 					"when": "vsLeet.hasProblem"
+				},
+				{
+					"command": "vs-leet.signInWithCookie",
+					"when": "!vs-leet.loggedIn"
 				}
 			]
 		},

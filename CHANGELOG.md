@@ -7,6 +7,8 @@ All notable changes to the VS-Leet extension will be documented in this file.
 ### Changed
 - Sign-in opens the Microsoft Edge or Google Chrome already on your computer, so Chromium is no longer downloaded
 - If neither browser can be opened, you can sign in by pasting the LeetCode cookie from your own browser ("Copy as cURL" or the `LEETCODE_SESSION` value)
+- New command **VS-Leet: Sign In with Cookie** (also in the Problems view's `...` menu) to choose that way directly, for example when the browser sign-in doesn't work for you
+- Chromium downloaded by earlier versions is no longer used. It is in `%LOCALAPPDATA%\ms-playwright` on Windows (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), about 140 MB, and can be deleted by hand if no other tool on your computer uses Playwright
 - Sign-in waits until LeetCode confirms you are signed in, and no longer checks in a tight loop while you type
 
 ### Removed

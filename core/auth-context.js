@@ -37,6 +37,11 @@ export async function signIn(context, provider) {
 	await refreshSidebar(context, provider);
 }
 
+export async function signInWithCookie(context, provider) {
+	await runLoginProcess(undefined, context, provider, { pasteOnly: true });
+	await refreshSidebar(context, provider);
+}
+
 export async function signOut(context, provider) {
 	// Clear all stored data
 	await setCookies(context, null);

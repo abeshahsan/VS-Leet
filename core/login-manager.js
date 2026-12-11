@@ -23,7 +23,10 @@ const BROWSERS = [
 let loginInProgress = false;
 let loginPage = null;
 
-export async function runLoginProcess(panel, context, provider) {
+/**
+ * @param {{ pasteOnly?: boolean }} [options] pasteOnly: skip the browser and ask for a cookie straight away.
+ */
+export async function runLoginProcess(panel, context, provider, { pasteOnly = false } = {}) {
 	if (loginInProgress) {
 		loginPage?.bringToFront().catch(() => {});
 		vscode.window.showInformationMessage("Sign-in is already in progress.");
@@ -34,7 +37,7 @@ export async function runLoginProcess(panel, context, provider) {
 	try {
 		removeOldProfiles(context);
 
-		const result = await login();
+		const result = pasteOnly ? await pasteCookieLogin() : await login();
 		if (!result) return; // cancelled by the user
 
 		// Persist cookie header string and csrf token separately

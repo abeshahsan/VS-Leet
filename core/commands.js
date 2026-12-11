@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { openProblemFromExtension } from "./webview-manager.js";
-import { refreshSidebar, signIn, signOut } from "./auth-context.js";
+import { refreshSidebar, signIn, signInWithCookie, signOut } from "./auth-context.js";
 import { openSettingsView } from "./settings-view.js";
 import { leetcodeOutputChannel } from "../output-logger.js";
 import { changeSolutionDirectory } from "./utils/directory-manager.js";
@@ -40,6 +40,13 @@ export function registerCommands(context, provider) {
 		vscode.commands.registerCommand("vs-leet.signIn", async () => {
 			try {
 				await signIn(context, provider);
+			} catch (e) {
+				vscode.window.showErrorMessage(`Login failed: ${e.message}`);
+			}
+		}),
+		vscode.commands.registerCommand("vs-leet.signInWithCookie", async () => {
+			try {
+				await signInWithCookie(context, provider);
 			} catch (e) {
 				vscode.window.showErrorMessage(`Login failed: ${e.message}`);
 			}

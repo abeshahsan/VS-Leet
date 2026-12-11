@@ -49,7 +49,7 @@ Configure solution storage location and default language in VS Code settings:
 
 ## Known Limitations
 
-- Sign-in opens Microsoft Edge or Google Chrome. If neither is available (for example in a remote window), you can paste the LeetCode cookie from your own browser instead
+- Sign-in opens Microsoft Edge or Google Chrome. If neither is available (for example in a remote window), you can paste the LeetCode cookie from your own browser instead. You can also choose this directly with **VS-Leet: Sign In with Cookie**
 - Some premium LeetCode features may not be available
 - Submission feedback depends on LeetCode server response times
 
