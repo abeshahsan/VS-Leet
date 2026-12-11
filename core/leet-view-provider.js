@@ -40,7 +40,7 @@ export class LeetViewProvider {
 		logger.debug("Forcing problem list refresh...");
 	}
 
-	// A filter row turns its filter on; only its ✕ (inline action) turns it off.
+	// Clicking a difficulty row turns it on; clicking it again or its ✕ (inline action) turns it off.
 	addDifficulty(level) {
 		if (!this._filters.includes(level)) this._filters.push(level);
 		this.update();
@@ -161,8 +161,10 @@ export class LeetViewProvider {
 				)
 			);
 			if (active) {
+				// Click the row or its ✕ to turn it off
 				item.contextValue = "activeDifficulty";
 				item.filterValue = level;
+				item.command = { command: "vs-leet.clearDifficulty", title: `Remove ${level}`, arguments: [{ filterValue: level }] };
 			} else {
 				item.command = { command: "vs-leet.addDifficulty", title: `Show ${level}`, arguments: [level] };
 			}
@@ -178,6 +180,7 @@ export class LeetViewProvider {
 			tagItem.iconPath = new vscode.ThemeIcon("tag", new vscode.ThemeColor("charts.blue"));
 			tagItem.contextValue = "activeTag";
 			tagItem.filterValue = tag;
+			tagItem.command = { command: "vs-leet.clearTag", title: `Remove ${tag}`, arguments: [{ filterValue: tag }] };
 			items.push(tagItem);
 		}
 		return items;

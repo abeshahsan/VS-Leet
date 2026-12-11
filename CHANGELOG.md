@@ -13,7 +13,7 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - Chromium downloaded by earlier versions is no longer used. It is in `%LOCALAPPDATA%\ms-playwright` on Windows (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), about 140 MB, and can be deleted by hand if no other tool on your computer uses Playwright
 - Sign-in waits until LeetCode confirms you are signed in, and no longer checks in a tight loop while you type
 - Tag filter uses VS Code's own multi-select list (checkboxes, OK to apply), with the number of problems for each tag
-- Each active filter (search, difficulty, tag) has a ✕ to remove it; clicking a filter row only turns it on
+- Each active filter (search, difficulty, tag) has a ✕ to remove it; clicking an active difficulty or tag row removes it too
 - The problem page has an **Open Solution** button, to bring the solution file back after closing it
 - Run and Submit sit next to each other in the editor title bar, before VS Code's Run or Debug button
 - Activity bar icon: thicker lines, filling the space like VS Code's own icons
