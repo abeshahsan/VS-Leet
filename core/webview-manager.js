@@ -111,7 +111,13 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 
 		case "open-solution-file": {
 			const { slug, langSlug, code } = message;
-			await openOrCreateSolutionFile(context, { slug, langSlug, code });
+			try {
+				await openOrCreateSolutionFile(context, { slug, langSlug, code });
+			} catch (err) {
+				// e.g. the solutions folder can't be created or written
+				logger.error(`Failed to open solution file: ${err.message}`);
+				vscode.window.showErrorMessage(`Couldn't open the solution file: ${err.message || err}`);
+			}
 			break;
 		}
 
