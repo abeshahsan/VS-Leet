@@ -151,11 +151,17 @@ export function closeWebview() {
 export async function openProblemFromExtension(context, titleSlug) {
 	try {
 		createOrShowWebview(context);
+	} catch (err) {
+		logger.error(`Failed to open problem: ${err.message}`);
+		vscode.window.showErrorMessage(`Failed to open problem: ${err.message}`);
+		return;
+	}
+	try {
 		await openProblemFromSlug(context, titleSlug, panel);
 		// Save problem slug for serialization
 		await saveWebviewState(panel, titleSlug, context);
 	} catch (err) {
+		// openProblemFromSlug has already told the user (popup and page); only log it.
 		logger.error(`Failed to open problem: ${err.message}`);
-		vscode.window.showErrorMessage(`Failed to open problem: ${err.message}`);
 	}
 }
