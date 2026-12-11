@@ -20,4 +20,4 @@ export function logError(message) {
 	leetcodeOutputChannel.appendLine(`[ERROR] ${message}`);
 }
 
-leetcodeOutputChannel.show(true);
+// Not shown on start: errors already come as popups, and the channel stays under Output.
