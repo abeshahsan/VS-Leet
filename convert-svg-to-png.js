@@ -1,31 +1,14 @@
+// Renders the Marketplace / extension page icon ("icon" in package.json) from its SVG.
+// The activity bar uses vs-leet-logo.svg directly (monochrome, VS Code tints it), so it needs no PNG.
 const sharp = require('sharp');
-const fs = require('fs');
 const path = require('path');
 
-async function convertSvgToPng() {
-  const conversions = [
-    {
-      svg: path.join(__dirname, 'resources', 'vs-leet-logo.svg'),
-      png: path.join(__dirname, 'resources', 'vs-leet-logo.png')
-    },
-    {
-      svg: path.join(__dirname, 'resources', 'vs-leet-logo-color.svg'),
-      png: path.join(__dirname, 'resources', 'vs-leet-logo-color.png')
-    }
-  ];
-  
-  for (const {svg, png} of conversions) {
-    try {
-      await sharp(svg)
-        .resize(128, 128)
-        .png()
-        .toFile(png);
-      
-      console.log('✓ PNG created successfully at:', png);
-    } catch (error) {
-      console.error('Error converting', svg, 'to PNG:', error);
-    }
-  }
-}
+const svg = path.join(__dirname, 'resources', 'vs-leet-logo-color.svg');
+const png = path.join(__dirname, 'resources', 'vs-leet-logo-color.png');
 
-convertSvgToPng();
+sharp(svg, { density: 300 })
+  .resize(256, 256)
+  .png()
+  .toFile(png)
+  .then(() => console.log('✓ PNG created at:', png))
+  .catch((error) => console.error('Error converting', svg, 'to PNG:', error));
