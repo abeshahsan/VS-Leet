@@ -19,10 +19,14 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The problem page has an **Open Solution** button, to bring the solution file back after closing it
 - Run and Submit sit next to each other in the editor title bar, before VS Code's Run or Debug button
 - Activity bar icon: thicker lines, filling the space like VS Code's own icons
+- The problem list is saved between sessions: on start the saved list shows at once and is updated in the background ("Updating…" on the Problems row). Sign Out and Clear Storage delete it
+- Signing out cancels every LeetCode request in progress: loading the list, opening a problem, Run and Submit
+- "Add Tag Filter" is now **Filter by Tags**
 
 ### Fixed
 - The problem list showed only 100 problems: LeetCode now returns at most 100 per request, so the list loads in pages, with progress in the "Loading problems..." row
 - If the problem list fails to load, the row offers a retry instead of saying "No problems found", and the error no longer repeats on every redraw
+- If the solution file can't be created or opened (for example a file named `Solutions` is in the way), a message says so instead of failing silently
 
 ### Removed
 - Install/Uninstall Chromium commands
