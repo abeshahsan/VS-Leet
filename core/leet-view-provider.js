@@ -164,7 +164,7 @@ export class LeetViewProvider {
 	}
 
 	_buildAddTagItem() {
-		const addTagItem = new vscode.TreeItem("+ Add Tag Filter", vscode.TreeItemCollapsibleState.None);
+		const addTagItem = new vscode.TreeItem("Add Tag Filter", vscode.TreeItemCollapsibleState.None);
 		addTagItem.iconPath = new vscode.ThemeIcon("add");
 		addTagItem.command = { command: "vs-leet.addTag", title: "Add Tag Filter" };
 		addTagItem.description = "Select tags";
@@ -220,7 +220,9 @@ export class LeetViewProvider {
 			)
 		);
 
-		item.description = `   ${q?.status === "ac" ? "✅ Solved" : q?.status === "notac" ? "⚠️ Attempted" : ""}`;
+		// Only set when there is a status: even blank text takes width and makes long titles end in "…".
+		const status = q?.status === "ac" ? "✅ Solved" : q?.status === "notac" ? "⚠️ Attempted" : undefined;
+		if (status) item.description = status;
 		item.command = { command: "vs-leet.openProblem", title: "Open Problem", arguments: [q.titleSlug] };
 		return item;
 	}
