@@ -271,6 +271,38 @@
 			}
 		],
 		"customEditors": [],
+		"colors": [
+			{
+				"id": "vsleet.difficultyEasy",
+				"description": "Colour for Easy problems in the VS-Leet sidebar (the row dot and the Easy filter).",
+				"defaults": {
+					"dark": "#3C9F3C",
+					"light": "#307E30",
+					"highContrast": "#89D185",
+					"highContrastLight": "#374E06"
+				}
+			},
+			{
+				"id": "vsleet.difficultyMedium",
+				"description": "Colour for Medium problems in the VS-Leet sidebar (the row dot and the Medium filter).",
+				"defaults": {
+					"dark": "#B1860E",
+					"light": "#8B690B",
+					"highContrast": "#FFD370",
+					"highContrastLight": "#7A5A00"
+				}
+			},
+			{
+				"id": "vsleet.difficultyHard",
+				"description": "Colour for Hard problems in the VS-Leet sidebar (the row dot and the Hard filter).",
+				"defaults": {
+					"dark": "#E3635F",
+					"light": "#D42B25",
+					"highContrast": "#F48771",
+					"highContrastLight": "#B5200D"
+				}
+			}
+		],
 		"configuration": {
 			"type": "object",
 			"title": "VS-Leet",

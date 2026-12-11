@@ -6,6 +6,11 @@ import { getCookies } from "./utils/storage-manager.js";
 const PAGE_SIZE = 100; // LeetCode's cap per request
 const PARALLEL_PAGES = 8;
 
+// VS-Leet's own colours (package.json "colors"), so themes and users can override them.
+function difficultyColor(difficulty) {
+	return new vscode.ThemeColor(`vsleet.difficulty${difficulty}`);
+}
+
 export class LeetViewProvider {
 	constructor(context) {
 		this.context = context;
@@ -154,12 +159,8 @@ export class LeetViewProvider {
 		for (const level of levels) {
 			const active = this._filters.includes(level);
 			const item = new vscode.TreeItem(level, vscode.TreeItemCollapsibleState.None);
-			item.iconPath = new vscode.ThemeIcon(
-				active ? "check" : "circle-outline",
-				new vscode.ThemeColor(
-					level === "Easy" ? "charts.green" : level === "Medium" ? "charts.yellow" : "charts.red"
-				)
-			);
+			// Outline circle in the difficulty colour when off, filled with a tick when on.
+			item.iconPath = new vscode.ThemeIcon(active ? "pass-filled" : "circle-large-outline", difficultyColor(level));
 			if (active) {
 				// Click the row or its ✕ to turn it off
 				item.contextValue = "activeDifficulty";
@@ -287,12 +288,7 @@ export class LeetViewProvider {
 
 		item.tooltip = `${q.difficulty} • ${Math.round(q.acRate)}%${tagText}`;
 
-		item.iconPath = new vscode.ThemeIcon(
-			"circle-filled",
-			new vscode.ThemeColor(
-				q.difficulty === "Easy" ? "charts.green" : q.difficulty === "Medium" ? "charts.yellow" : "charts.red"
-			)
-		);
+		item.iconPath = new vscode.ThemeIcon("circle-filled", difficultyColor(q.difficulty));
 
 		// Only set when there is a status: even blank text takes width and makes long titles end in "…".
 		const status = q?.status === "ac" ? "✅ Solved" : q?.status === "notac" ? "⚠️ Attempted" : undefined;

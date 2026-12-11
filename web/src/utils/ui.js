@@ -40,7 +40,7 @@ export function parseFailedTestInput(inputStr, paramCount) {
 	return lines.slice(0, paramCount);
 }
 
-// Difficulty text colour: LeetCode's green / yellow / red, from the theme's chart colours
+// Difficulty text colour: LeetCode's green / yellow / red, from VS-Leet's own theme colours (see index.css)
 export function getDifficultyStyles(difficulty) {
 	switch ((difficulty || "").toLowerCase()) {
 		case "easy":

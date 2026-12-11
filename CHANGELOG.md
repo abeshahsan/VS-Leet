@@ -14,6 +14,8 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - Sign-in waits until LeetCode confirms you are signed in, and no longer checks in a tight loop while you type
 - Tag filter uses VS Code's own multi-select list (checkboxes, OK to apply), with the number of problems for each tag
 - Each active filter (search, difficulty, tag) has a ✕ to remove it; clicking an active difficulty or tag row removes it too
+- Difficulty filters show an outline circle in their colour when off, filled with a tick when on (VS Code's own icons)
+- Calmer difficulty colours in the sidebar and on the problem page (about 4.5:1 against the background), with separate defaults for dark, light and high-contrast themes. They are VS-Leet's own theme colours (`vsleet.difficultyEasy`, `vsleet.difficultyMedium`, `vsleet.difficultyHard`), so a theme or `workbench.colorCustomizations` can change them
 - The problem page has an **Open Solution** button, to bring the solution file back after closing it
 - Run and Submit sit next to each other in the editor title bar, before VS Code's Run or Debug button
 - Activity bar icon: thicker lines, filling the space like VS Code's own icons

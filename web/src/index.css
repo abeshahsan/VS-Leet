@@ -55,10 +55,10 @@
   --dropdown-fg: var(--vscode-dropdown-foreground, #f0f0f0);
   --dropdown-border: var(--vscode-dropdown-border, #3c3c3c);
 
-  /* Difficulty (LeetCode's green / yellow / red, in the theme's chart colours) */
-  --easy: var(--vscode-charts-green, #89d185);
-  --medium: var(--vscode-charts-yellow, #cca700);
-  --hard: var(--vscode-charts-red, #f14c4c);
+  /* Difficulty (LeetCode's green / yellow / red): VS-Leet's own theme colours, same as the sidebar */
+  --easy: var(--vscode-vsleet-difficultyEasy, #3c9f3c);
+  --medium: var(--vscode-vsleet-difficultyMedium, #b1860e);
+  --hard: var(--vscode-vsleet-difficultyHard, #e3635f);
 
   /* Error box */
   --error-bg: var(--vscode-inputValidation-errorBackground, #5a1d1d);
