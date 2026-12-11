@@ -57,7 +57,7 @@ export default function ProblemSession({ data, onBack }) {
 		} catch (e) {
 			console.warn("Could not set __SELECTED_LANG__", e);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// Only when the problem or default language changes; openSolutionFile is left out on purpose.
 	}, [problem?.titleSlug, defaultLang]);
 
 	return (
