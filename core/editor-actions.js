@@ -4,7 +4,7 @@
 import path from "path";
 import * as vscode from "vscode";
 import { getPanel } from "./webview-manager.js";
-import { getSolutionDirectory } from "./utils/storage-manager.js";
+import { getActiveSolutionDirectory } from "./utils/directory-manager.js";
 import { slugToExtMap } from "./services/leetcode-runner.js";
 
 let solutionPaths = [];
@@ -12,7 +12,7 @@ let solutionPaths = [];
 // Shows the buttons on the open problem's solution files (any language), via the
 // `vsLeet.solutionPaths` context key used in package.json. Call with null when the page closes.
 export function setOpenProblem(context, slug) {
-	const dir = slug ? getSolutionDirectory(context) : null;
+	const dir = slug ? getActiveSolutionDirectory(context) : null;
 	const exts = [...new Set(Object.values(slugToExtMap))];
 	// Uri.file(...).fsPath gives the same spelling as the editor's `resourcePath` (drive letter case).
 	const paths = dir ? exts.map((ext) => vscode.Uri.file(path.join(dir, `${slug}.${ext}`)).fsPath) : [];

@@ -7,13 +7,13 @@ import logger from "../logger.js";
 import { readJsonOrText } from "../utils/http.js";
 import { stripEditorSupport } from "../utils/editor-support.js";
 import { leetcodeOutputChannel } from "../../output-logger.js";
-import { getSolutionDirectory } from "../utils/directory-manager.js";
+import { getActiveSolutionDirectory } from "../utils/directory-manager.js";
 import { getCookies, getCsrfToken } from "../utils/storage-manager.js";
 import { showResult, runBody, submitBody } from "./result-panel.js";
 
 // The solution file a run or submit reads, for the result panel.
 function solutionPath(context, slug, langSlug) {
-	const dir = getSolutionDirectory(context);
+	const dir = getActiveSolutionDirectory(context);
 	return dir && slug ? path.join(dir, `${slug}.${slugToExtMap[langSlug]}`) : null;
 }
 
@@ -40,12 +40,7 @@ function mapLang(langSlug) {
 
 async function loadTypedCode(context, filename) {
 	return new Promise((resolve, reject) => {
-		const solutionsDir = getSolutionDirectory(context);
-
-		if (!solutionsDir) {
-			logger.error("Solutions directory not configured");
-			return reject(new Error("Solutions directory not configured. Please restart VS Code."));
-		}
+		const solutionsDir = getActiveSolutionDirectory(context);
 
 		if (!fs.existsSync(solutionsDir)) {
 			logger.error(`Solutions directory does not exist: ${solutionsDir}`);

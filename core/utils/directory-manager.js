@@ -43,6 +43,14 @@ export function shouldPromptForDirectory(context) {
 export { getSolutionDirectory } from "./storage-manager.js";
 
 /**
+ * The folder solution files go in: the one picked, or, before one is picked, the
+ * default the first-run prompt offers. The default isn't saved, so the prompt still asks.
+ */
+export function getActiveSolutionDirectory(context) {
+	return getSolutionDirectory(context) || getDefaultDirectory();
+}
+
+/**
  * Save solution directory path and update last prompt timestamp
  */
 async function saveSolutionDirectory(context, directoryPath) {

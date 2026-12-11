@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import * as fs from "fs";
 import { langToExtentionMap } from "./leetcode-queries.js";
 import { injectEditorSupport } from "../utils/editor-support.js";
-import { getSolutionDirectory } from "../utils/directory-manager.js";
+import { getActiveSolutionDirectory } from "../utils/directory-manager.js";
 
 export async function openOrCreateSolutionFile(context, { slug, langSlug, code }) {
 	if (!slug || !langSlug) {
@@ -12,13 +12,9 @@ export async function openOrCreateSolutionFile(context, { slug, langSlug, code }
 	
 	const ext = langToExtentionMap[langSlug] || "txt";
 	
-	// Get solution directory from global storage (set during activation)
-	const solutionsDir = getSolutionDirectory(context);
-	
-	if (!solutionsDir) {
-		throw new Error("Solution directory not configured. Please restart VS Code.");
-	}
-	
+	// The picked folder, or the default until one is picked
+	const solutionsDir = getActiveSolutionDirectory(context);
+
 	try {
 		fs.mkdirSync(solutionsDir, { recursive: true });
 	} catch (err) {
