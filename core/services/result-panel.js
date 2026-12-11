@@ -90,13 +90,16 @@ export function runBody(data, input, params) {
 }
 
 // --- Submit (all of LeetCode's test cases)
+// display_runtime is a bare number ("1"); status_runtime carries the unit ("1 ms").
+const runtime = (d) => d.status_runtime || (d.display_runtime != null ? `${d.display_runtime} ms` : "");
+
 export function submitBody(data, params) {
 	if (!data || data.error) return errorBody("Submission failed", data?.error);
 	const status = data.status_msg || "Submission failed";
 	if (status === "Accepted") {
 		const beats = (v) => (v != null ? `, beats ${Math.round(v * 100) / 100}%` : "");
 		const stats = [
-			data.display_runtime && `Runtime ${data.display_runtime}${beats(data.runtime_percentile)}`,
+			runtime(data) && `Runtime ${runtime(data)}${beats(data.runtime_percentile)}`,
 			data.status_memory && `Memory ${data.status_memory}${beats(data.memory_percentile)}`,
 			data.pretty_lang,
 		].filter(Boolean);

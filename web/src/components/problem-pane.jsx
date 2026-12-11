@@ -62,7 +62,8 @@ function ProblemPane({ problem }) {
 					const data = msg.data;
 					const result = {
 						status: data.status_msg,
-						runtime: data.display_runtime,
+						// display_runtime is a bare number ("1"); status_runtime carries the unit ("1 ms").
+						runtime: data.status_runtime || (data.display_runtime != null ? `${data.display_runtime} ms` : null),
 						memory: data.status_memory,
 						runtime_percentile: data.runtime_percentile
 							? Math.round(data.runtime_percentile * 100) / 100
