@@ -11,8 +11,11 @@ vsc-extension-quickstart.md
 .git/**
 .github/**
 
-# Exclude root node_modules completely - not needed since we bundle
+# Exclude root node_modules - everything is bundled except playwright
+# (external in esbuild.config.mjs; its cli.js also installs Chromium)
 node_modules/**
+!node_modules/playwright/**
+!node_modules/playwright-core/**
 
 .parcel-cache/**
 **/.parcel-cache/**
