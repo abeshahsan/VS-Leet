@@ -10,6 +10,8 @@ const shown = new WeakMap();
 export async function getProblemDetailsJson(context, slug) {
 	const cookies = getCookies(context);
 	const res = await new ProblemDetailsQuery({ cookies }).run(slug);
+	// LeetCode answers a slug it doesn't know with `question: null`, not an error.
+	if (!res?.question) throw new Error(`Problem not found (${slug})`);
 	return ProblemDetails.fromGraphQL(res).toJSON();
 }
 
