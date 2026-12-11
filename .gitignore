@@ -50,5 +50,6 @@ test-results/
 
 Solutions/
 
-# Packaged extension
+# Packaged extension: only the builds kept in releases/ are tracked
 *.vsix
+!releases/*.vsix
