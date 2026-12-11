@@ -116,6 +116,15 @@ export default function ProblemSession({ data, onBack }) {
 									</option>
 								))}
 							</select>
+							{/* Brings the solution editor back after it was closed; an existing file is opened, not overwritten */}
+							<button
+								type='button'
+								onClick={() => openSolutionFile(langSlug)}
+								className='btn-secondary text-sm px-2 py-1 rounded'
+								title='Open the solution file for this language in the editor'
+							>
+								Open Solution
+							</button>
 						</>
 					)}
 				</div>
