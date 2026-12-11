@@ -22,6 +22,9 @@ function App() {
 			}
 		};
 		window.addEventListener("vscode-message", handler);
+		// Listening now: ask for the problem. Anything sent before this point was lost
+		// (first open, the Reload button on the error screen, a restore after a window reload).
+		window.vscode?.postMessage({ command: "ready" });
 		return () => window.removeEventListener("vscode-message", handler);
 	}, []);
 

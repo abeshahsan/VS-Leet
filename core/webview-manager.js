@@ -3,7 +3,7 @@ import { runLoginProcess } from "./login-manager.js";
 import { getWebviewHtml } from "./services/webview-template.js";
 import { openOrCreateSolutionFile } from "./services/solution-file.js";
 import { runRemote, submitSolution } from "./services/leetcode-runner.js";
-import { openProblemFromSlug } from "./services/problem-service.js";
+import { openProblemFromSlug, sendProblemToPage } from "./services/problem-service.js";
 import logger from "./logger.js";
 import { setDefaultLanguage } from "./utils/storage-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
@@ -90,6 +90,17 @@ function _attachDisposeHandler(panelInstance) {
 
 async function _handleWebviewMessage(message, panelInstance, context) {
 	switch (message.command) {
+		case "ready":
+			// The page loaded (first open, its Reload button, or a restore): send the problem.
+			try {
+				const slug = await sendProblemToPage(context, panelInstance);
+				// Same as after an open: remember it, and show Run / Submit on its solution files.
+				if (slug) await saveWebviewState(panelInstance, slug, context);
+			} catch (err) {
+				logger.error(`Failed to send problem to page: ${err.message}`); // already shown to the user
+			}
+			break;
+
 		case "login":
 			await runLoginProcess(panelInstance, context, _provider);
 			// Trigger refresh after login from webview

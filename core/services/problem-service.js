@@ -3,22 +3,53 @@ import ProblemDetails from "../../models/problem-details.js";
 import { ProblemDetailsQuery } from "./leetcode-queries.js";
 import { getDefaultLanguage, getCookies } from "../utils/storage-manager.js";
 
+// What each problem panel shows: { slug, details } once loaded, { slug, loading } while fetching.
+// Kept so the problem can be sent again when the page reloads (see sendProblemToPage).
+const shown = new WeakMap();
+
 export async function getProblemDetailsJson(context, slug) {
 	const cookies = getCookies(context);
 	const res = await new ProblemDetailsQuery({ cookies }).run(slug);
 	return ProblemDetails.fromGraphQL(res).toJSON();
 }
 
-export async function openProblemFromSlug(context, slug, panel) {
+function postProblem(context, panel, details) {
+	panel.webview.postMessage({ command: "problemDetails", data: details, defaultLanguage: getDefaultLanguage(context) });
+}
+
+export async function openProblemFromSlug(context, slug, panel, { reveal = true } = {}) {
+	const before = panel && shown.get(panel);
+	if (panel) shown.set(panel, { slug, loading: true });
 	try {
 		const details = await getProblemDetailsJson(context, slug);
-		const defaultLanguage = getDefaultLanguage(context);
-		panel?.webview.postMessage({ command: "problemDetails", data: details, defaultLanguage });
-		panel?.reveal(vscode.ViewColumn.One);
+		if (panel) {
+			shown.set(panel, { slug, details });
+			postProblem(context, panel, details);
+			if (reveal) panel.reveal(vscode.ViewColumn.One);
+		}
 	} catch (err) {
+		// The page keeps showing the problem it had, if any; remember that one.
+		if (panel) before?.details ? shown.set(panel, before) : shown.set(panel, { slug });
 		vscode.window.showErrorMessage(`Failed to fetch problem: ${err.message || err}`);
 		// Tell the page too; otherwise it keeps showing "Loading problem…".
 		panel?.webview.postMessage({ command: "problemDetailsError", error: `Failed to fetch problem: ${err.message || err}` });
 		throw err;
 	}
+}
+
+// The page says "ready" each time it loads and starts listening: on first open, after
+// "Reload" on its error screen, and after VS Code restores it. A message sent before
+// that is lost, so send the problem (again) here.
+// Returns the slug of the problem sent, if one was.
+export async function sendProblemToPage(context, panel) {
+	const state = shown.get(panel);
+	if (state?.loading) return undefined; // on its way; the page is listening now
+	if (state?.details) {
+		postProblem(context, panel, state.details);
+		return state.slug;
+	}
+	// The last fetch failed: try again.
+	if (!state?.slug) return undefined;
+	await openProblemFromSlug(context, state.slug, panel, { reveal: false });
+	return state.slug;
 }

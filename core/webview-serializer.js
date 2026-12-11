@@ -45,19 +45,14 @@ export class WebviewSerializer {
 			// Get last problem from centralized storage (prefer state, fallback to storage)
 			const lastProblemSlug = state?.lastProblemSlug || getLastProblemSlug(this._context);
 
-			// Refetch and restore last opened problem if available
+			// Refetch and restore last opened problem if available. If the page isn't
+			// listening yet when it arrives, its "ready" message gets it sent again.
 			if (lastProblemSlug) {
 				logger.info(`Refetching last problem: ${lastProblemSlug}`);
-				// Wait for webview to be ready before fetching
-				setTimeout(async () => {
-					try {
-						await openProblemFromSlug(this._context, lastProblemSlug, webviewPanel);
-						await saveWebviewState(webviewPanel, lastProblemSlug, this._context);
-						logger.info(`Successfully restored problem: ${lastProblemSlug}`);
-					} catch (err) {
-						logger.error(`Failed to restore problem: ${err.message}`);
-					}
-				}, 800);
+				openProblemFromSlug(this._context, lastProblemSlug, webviewPanel)
+					.then(() => saveWebviewState(webviewPanel, lastProblemSlug, this._context))
+					.then(() => logger.info(`Successfully restored problem: ${lastProblemSlug}`))
+					.catch((err) => logger.error(`Failed to restore problem: ${err.message}`));
 			}
 
 			return webviewPanel;
