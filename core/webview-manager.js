@@ -3,9 +3,8 @@ import { runLoginProcess } from "./login-manager.js";
 import { getWebviewHtml } from "./services/webview-template.js";
 import { openOrCreateSolutionFile } from "./services/solution-file.js";
 import { runRemote, submitSolution } from "./services/leetcode-runner.js";
-import { openProblemFromSlug, sendProblemToPage } from "./services/problem-service.js";
+import { openProblemFromSlug, sendProblemToPage, setPageLanguage } from "./services/problem-service.js";
 import logger from "./logger.js";
-import { setDefaultLanguage } from "./utils/storage-manager.js";
 import { pickSolutionDirectory } from "./utils/directory-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
 import { setOpenProblem } from "./editor-actions.js";
@@ -163,11 +162,9 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 		}
 
 		case "language-changed": {
+			// For this problem only; the next one opens in the vs-leet.defaultLanguage setting.
 			const { langSlug } = message;
-			if (langSlug) {
-				await setDefaultLanguage(context, langSlug);
-				logger.debug(`Default language changed to: ${langSlug}`);
-			}
+			if (langSlug) setPageLanguage(panelInstance, langSlug);
 			break;
 		}
 	}

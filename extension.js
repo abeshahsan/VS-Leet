@@ -6,7 +6,7 @@ import { setProvider, setPanel, _attachWebviewHandlers } from "./core/webview-ma
 import { initializeSolutionDirectory } from "./core/utils/directory-manager.js";
 import { WebviewSerializer } from "./core/webview-serializer.js";
 import { leetcodeOutputChannel } from "./output-logger.js";
-import { getCookies } from "./core/utils/storage-manager.js";
+import { getCookies, moveDefaultLanguageToSetting } from "./core/utils/storage-manager.js";
 import { registerEditorActions } from "./core/editor-actions.js";
 import { registerResultPanel } from "./core/services/result-panel.js";
 
@@ -45,6 +45,11 @@ export async function activate(context) {
 		// 5. Logic Triggers
 		// Refresh sidebar authentication status
 		refreshSidebar(context, provider);
+
+		// The default language moved from storage to the setting (non-blocking, once)
+		moveDefaultLanguageToSetting(context).catch((error) => {
+			leetcodeOutputChannel.appendLine(`Language setting move error: ${error.message}`);
+		});
 
 		// Initialize solution directory with weekly re-prompts (non-blocking)
 		initializeSolutionDirectory(context).catch((error) => {

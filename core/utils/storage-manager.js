@@ -1,3 +1,4 @@
+import * as vscode from "vscode";
 import { clearProblemCache } from "./problem-cache.js";
 /**
  * Centralized storage manager for VS-Leet extension
@@ -15,7 +16,6 @@ const DEFAULT_STORAGE = {
 		csrfToken: null,
 	},
 	preferences: {
-		defaultLanguage: "cpp",
 		solutionDirectory: null,
 		lastDirectoryPrompt: null,
 	},
@@ -144,12 +144,25 @@ export async function setCsrfToken(context, token) {
 }
 
 // Preferences
-export function getDefaultLanguage(context) {
-	return getStorageValue(context, "preferences.defaultLanguage") || "cpp";
+
+// The language every problem opens in: the vs-leet.defaultLanguage setting. Picking another
+// language on a problem page changes that problem only.
+export function getDefaultLanguage() {
+	return vscode.workspace.getConfiguration("vs-leet").get("defaultLanguage") || "cpp";
 }
 
-export async function setDefaultLanguage(context, langSlug) {
-	await setStorageValue(context, "preferences.defaultLanguage", langSlug);
+// Up to 1.0.x the language last picked on a problem page was saved here instead. Move it to
+// the setting once (unless the setting is already set, or it isn't a language the setting
+// offers, e.g. "mysql"), then forget it.
+export async function moveDefaultLanguageToSetting(context) {
+	const saved = getStorageValue(context, "preferences.defaultLanguage");
+	if (saved === undefined) return;
+	const config = vscode.workspace.getConfiguration("vs-leet");
+	const offered = context.extension.packageJSON.contributes.configuration.properties["vs-leet.defaultLanguage"].enum;
+	if (saved && saved !== "cpp" && offered.includes(saved) && config.inspect("defaultLanguage")?.globalValue === undefined) {
+		await config.update("defaultLanguage", saved, vscode.ConfigurationTarget.Global);
+	}
+	await setStorageValue(context, "preferences.defaultLanguage", undefined);
 }
 
 export function getSolutionDirectory(context) {

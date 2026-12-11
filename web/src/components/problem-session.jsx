@@ -101,14 +101,10 @@ export default function ProblemSession({ data, onBack }) {
 									const val = e.target.value;
 									setLangSlug(val);
 									openSolutionFile(val);
-									try {
-										window.__SELECTED_LANG__ = val;									// Save to VS Code global storage
-									window.vscode?.postMessage({
-										command: "language-changed",
-										langSlug: val,
-									});									} catch (e) {
-										// Failed to set language preference
-									}
+									window.__SELECTED_LANG__ = val;
+									// For this problem only (kept if the page reloads); the next problem
+									// opens in the language set in VS-Leet's settings.
+									window.vscode?.postMessage({ command: "language-changed", langSlug: val });
 								}}
 							>
 								{codeSnippets.map((c) => (

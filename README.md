@@ -29,12 +29,16 @@ VS-Leet brings the complete LeetCode workflow into your editor, allowing you to 
 5. Write your solution and run test cases
 6. Submit when ready!
 
+### Install from a .vsix
+
+Each build is kept in the [`releases`](https://github.com/abeshahsan/VS-Leet/tree/master/releases) folder of the repository. In VS Code, open the Extensions view, then **...** → **Install from VSIX...**, or run `code --install-extension vs-leet-1.1.0.vsix`.
+
 ---
 
 ## Configuration
 
 - **Solutions folder:** the first time, VS-Leet asks where to save your solutions, and checks again once a week. If the folder can't be used, the error message lets you choose another one.
-- **Language:** the language you pick on the problem page is remembered for the next problem.
+- **Language:** every problem opens in the **Default Language** setting (the gear in the Problems view opens VS-Leet's settings). Picking another language on a problem page changes that problem only.
 
 ---
 

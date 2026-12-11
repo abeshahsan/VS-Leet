@@ -352,7 +352,7 @@
 						"Erlang",
 						"Elixir"
 					],
-					"description": "Default programming language for solutions"
+					"description": "The language every problem opens in. Picking another language on a problem page changes that problem only."
 				}
 			}
 		},
@@ -368,8 +368,8 @@
 		"vscode:prepublish": "npm run build:icons && npm run build:web && npm run compile:production",
 		"build:icons": "node scripts/build-icons.js",
 		"build:web": "cd web && npm install && npm run build",
-		"package": "vsce package",
-		"publish": "vsce publish"
+		"package": "node -e \"require('fs').mkdirSync('releases', { recursive: true })\" && npx @vscode/vsce package --out releases",
+		"publish": "npx @vscode/vsce publish"
 	},
 	"devDependencies": {
 		"@types/node": "22.x",

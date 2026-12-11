@@ -16,8 +16,16 @@ export async function getProblemDetailsJson(context, slug) {
 	return ProblemDetails.fromGraphQL(res).toJSON();
 }
 
-function postProblem(context, panel, details) {
-	panel.webview.postMessage({ command: "problemDetails", data: details, defaultLanguage: getDefaultLanguage(context) });
+// `lang`: the language picked on the page for this problem, if any; otherwise the setting's.
+function postProblem(context, panel, details, lang) {
+	panel.webview.postMessage({ command: "problemDetails", data: details, defaultLanguage: lang || getDefaultLanguage() });
+}
+
+// The language picked on the page applies to the problem shown, not to the next one;
+// remembered so a reload of the page keeps it.
+export function setPageLanguage(panel, langSlug) {
+	const state = shown.get(panel);
+	if (state?.details) state.lang = langSlug;
 }
 
 export async function openProblemFromSlug(context, slug, panel, { reveal = true } = {}) {
@@ -51,7 +59,7 @@ export async function sendProblemToPage(context, panel) {
 	const state = shown.get(panel);
 	if (state?.loading) return undefined; // on its way; the page is listening now
 	if (state?.details) {
-		postProblem(context, panel, state.details);
+		postProblem(context, panel, state.details, state.lang);
 		return state.slug;
 	}
 	// The last fetch failed: try again.

@@ -22,6 +22,7 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The problem list is saved between sessions: on start the saved list shows at once and is updated in the background ("Updating…" on the Problems row). Sign Out and Clear Storage delete it
 - Signing out cancels every LeetCode request in progress: loading the list, opening a problem, Run and Submit
 - "Add Tag Filter" is now **Filter by Tags**, with a tag icon
+- The **Default Language** setting (`vs-leet.defaultLanguage`) now works: every problem opens in it. Picking another language on a problem page changes that problem only (it used to change the language of every later problem). A language picked that way in an earlier version becomes the setting once, unless you set it already
 - The extension page icon is the coloured logo (blue and orange brackets, green dot); it was a black and orange version
 - If a problem fails to download, the problem page shows the error with a **Try again** button, also when another problem was on the page before (it used to keep showing that one)
 
