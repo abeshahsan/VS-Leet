@@ -5,7 +5,6 @@ import { openSettingsView } from "./settings-view.js";
 import { leetcodeOutputChannel } from "../output-logger.js";
 import { changeSolutionDirectory } from "./utils/directory-manager.js";
 import { clearStorage } from "./utils/storage-manager.js";
-import { installChromium, uninstallChromium, isChromiumInstalled } from "./utils/chromium-installer.js";
 
 export function registerCommands(context, provider) {
 	context.subscriptions.push(
@@ -74,35 +73,6 @@ export function registerCommands(context, provider) {
 			if (choice === "Clear All") {
 				await clearStorage(context);
 				vscode.window.showInformationMessage("VS-Leet storage cleared. Please reload the window.");
-			}
-		}),
-		vscode.commands.registerCommand("vs-leet.installChromium", async () => {
-			try {
-				if (await isChromiumInstalled()) {
-					vscode.window.showInformationMessage("Chromium is already installed.");
-					return;
-				}
-				await installChromium(context);
-			} catch (error) {
-				vscode.window.showErrorMessage(`Failed to install Chromium: ${error.message}`);
-			}
-		}),
-		vscode.commands.registerCommand("vs-leet.uninstallChromium", async () => {
-			try {
-				if (!(await isChromiumInstalled())) {
-					vscode.window.showInformationMessage("Chromium is not installed.");
-					return;
-				}
-				const choice = await vscode.window.showWarningMessage(
-					"Are you sure you want to uninstall Chromium?",
-					{ modal: true },
-					"Uninstall"
-				);
-				if (choice === "Uninstall") {
-					await uninstallChromium(context);
-				}
-			} catch (error) {
-				vscode.window.showErrorMessage(`Failed to uninstall Chromium: ${error.message}`);
 			}
 		})
 	);

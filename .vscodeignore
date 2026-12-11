@@ -11,10 +11,9 @@ vsc-extension-quickstart.md
 .git/**
 .github/**
 
-# Exclude root node_modules - everything is bundled except playwright
-# (external in esbuild.config.mjs; its cli.js also installs Chromium)
+# Exclude root node_modules - everything is bundled except playwright-core
+# (external in esbuild.config.mjs; it drives the installed Edge/Chrome for sign-in)
 node_modules/**
-!node_modules/playwright/**
 !node_modules/playwright-core/**
 
 .parcel-cache/**

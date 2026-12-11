@@ -49,7 +49,7 @@ Configure solution storage location and default language in VS Code settings:
 
 ## Known Limitations
 
-- Login requires Chromium browser automation (installed automatically on first sign-in)
+- Sign-in opens Microsoft Edge or Google Chrome. If neither is available (for example in a remote window), you can paste the LeetCode cookie from your own browser instead
 - Some premium LeetCode features may not be available
 - Submission feedback depends on LeetCode server response times
 

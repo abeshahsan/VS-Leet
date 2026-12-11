@@ -2,6 +2,17 @@
 
 All notable changes to the VS-Leet extension will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Sign-in opens the Microsoft Edge or Google Chrome already on your computer, so Chromium is no longer downloaded
+- If neither browser can be opened, you can sign in by pasting the LeetCode cookie from your own browser ("Copy as cURL" or the `LEETCODE_SESSION` value)
+- Sign-in waits until LeetCode confirms you are signed in, and no longer checks in a tight loop while you type
+
+### Removed
+- Install/Uninstall Chromium commands
+- Unused puppeteer packages; `playwright` replaced by the smaller `playwright-core`
+
 ## [1.0.3] - 2025-12-19
 
 ### Changed

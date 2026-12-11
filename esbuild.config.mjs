@@ -35,7 +35,6 @@ async function main() {
 		outfile: 'dist/extension.js',
 		external: [
 			'vscode',
-			'playwright',
 			'playwright-core',
 		],
 		logLevel: 'silent',
