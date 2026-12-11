@@ -3,6 +3,9 @@ import { ProblemListQuery } from "./services/leetcode-queries.js";
 import logger from "./logger.js";
 import { getCookies } from "./utils/storage-manager.js";
 
+const PAGE_SIZE = 100; // LeetCode's cap per request
+const PARALLEL_PAGES = 8;
+
 export class LeetViewProvider {
 	constructor(context) {
 		this.context = context;
@@ -11,6 +14,10 @@ export class LeetViewProvider {
 
 		this._problems = [];
 		this._loading = false;
+		this._loadFailed = false;
+		this._loadRun = 0;
+		this._loaded = 0;
+		this._total = 0;
 		this._filters = [];
 		this._searchTerm = null;
 		this._tagFilters = [];
@@ -27,16 +34,20 @@ export class LeetViewProvider {
 	cleanup() {
 		this._problems = [];
 		this._loading = false;
+		this._loadFailed = false;
+		this._loadRun++; // drop any load still running
 		this.update();
 		logger.debug("Forcing problem list refresh...");
 	}
 
-	toggleFilter(level) {
-		if (this._filters.includes(level)) {
-			this._filters = this._filters.filter((f) => f !== level);
-		} else {
-			this._filters.push(level);
-		}
+	// A filter row turns its filter on; only its ✕ (inline action) turns it off.
+	addDifficulty(level) {
+		if (!this._filters.includes(level)) this._filters.push(level);
+		this.update();
+	}
+
+	removeDifficulty(level) {
+		this._filters = this._filters.filter((f) => f !== level);
 		this.update();
 	}
 
@@ -52,12 +63,13 @@ export class LeetViewProvider {
 		this.update();
 	}
 
-	toggleTagFilter(tag) {
-		if (this._tagFilters.includes(tag)) {
-			this._tagFilters = this._tagFilters.filter((t) => t !== tag);
-		} else {
-			this._tagFilters.push(tag);
-		}
+	setTagFilters(tags) {
+		this._tagFilters = [...tags];
+		this.update();
+	}
+
+	removeTagFilter(tag) {
+		this._tagFilters = this._tagFilters.filter((t) => t !== tag);
 		this.update();
 	}
 
@@ -128,7 +140,10 @@ export class LeetViewProvider {
 		);
 		searchItem.command = { command: "vs-leet.search", title: "Search" };
 		searchItem.iconPath = new vscode.ThemeIcon("search");
-		searchItem.description = this._searchTerm ? "Click to modify" : "";
+		if (this._searchTerm) {
+			searchItem.contextValue = "activeSearch";
+			searchItem.tooltip = "Click to change the search";
+		}
 		return searchItem;
 	}
 
@@ -144,8 +159,12 @@ export class LeetViewProvider {
 					level === "Easy" ? "charts.green" : level === "Medium" ? "charts.yellow" : "charts.red"
 				)
 			);
-			item.command = { command: `vs-leet.toggle${level}`, title: `Toggle ${level}` };
-			item.description = active ? "✓" : "";
+			if (active) {
+				item.contextValue = "activeDifficulty";
+				item.filterValue = level;
+			} else {
+				item.command = { command: "vs-leet.addDifficulty", title: `Show ${level}`, arguments: [level] };
+			}
 			items.push(item);
 		}
 		return items;
@@ -156,8 +175,8 @@ export class LeetViewProvider {
 		for (const tag of this._tagFilters) {
 			const tagItem = new vscode.TreeItem(`#${tag}`, vscode.TreeItemCollapsibleState.None);
 			tagItem.iconPath = new vscode.ThemeIcon("tag", new vscode.ThemeColor("charts.blue"));
-			tagItem.command = { command: "vs-leet.removeTag", title: "Remove Tag", arguments: [tag] };
-			tagItem.description = "✓ Click to remove";
+			tagItem.contextValue = "activeTag";
+			tagItem.filterValue = tag;
 			items.push(tagItem);
 		}
 		return items;
@@ -171,24 +190,75 @@ export class LeetViewProvider {
 		return addTagItem;
 	}
 
-	async _getProblemItems(cookies) {
-		if (!this._problems.length && !this._loading) {
-			this._loading = true;
-			try {
-				const client = new ProblemListQuery({ cookies });
-				const data = await client.run();
-				this._problems = data?.problemsetQuestionList?.questions || [];
-			} catch (e) {
-				vscode.window.showErrorMessage(`Failed to load problems: ${e.message || e}`);
-			} finally {
-				this._loading = false;
+	// LeetCode returns at most 100 problems per request: read `total` from the first page,
+	// then fetch the rest a few pages at a time, updating the loading row as pages arrive.
+	async _loadProblems(cookies) {
+		const run = ++this._loadRun;
+		const stale = () => run !== this._loadRun;
+		this._loading = true;
+		this._loaded = 0;
+		this._total = 0;
+		this.update();
+
+		const client = new ProblemListQuery({ cookies });
+		const fetchPage = async (skip) => {
+			const data = await client.run({ limit: PAGE_SIZE, skip });
+			return data?.problemsetQuestionList;
+		};
+
+		const pages = [];
+		try {
+			const first = await fetchPage(0);
+			if (stale()) return;
+			pages.push(first?.questions || []);
+			this._total = first?.total || 0;
+			this._loaded = pages[0].length;
+			this.update();
+
+			const skips = [];
+			for (let skip = PAGE_SIZE; skip < this._total; skip += PAGE_SIZE) skips.push(skip);
+			for (let i = 0; i < skips.length; i += PARALLEL_PAGES) {
+				const batch = await Promise.all(skips.slice(i, i + PARALLEL_PAGES).map(fetchPage));
+				if (stale()) return;
+				for (const page of batch) {
+					pages.push(page?.questions || []);
+					this._loaded += page?.questions?.length || 0;
+				}
+				this.update();
 			}
+		} catch (e) {
+			if (stale()) return;
+			const got = pages.flat().length;
+			const part = got ? ` (loaded ${got} of ${this._total})` : "";
+			vscode.window.showErrorMessage(`Failed to load problems${part}: ${e.message || e}`);
+		}
+
+		if (stale()) return;
+		this._problems = pages.flat();
+		// Don't retry on every redraw after a failure; Refresh (cleanup) clears this.
+		this._loadFailed = !this._problems.length;
+		this._loading = false;
+		this.update();
+	}
+
+	async _getProblemItems(cookies) {
+		if (!this._problems.length && !this._loading && !this._loadFailed) {
+			this._loadProblems(cookies);
 		}
 
 		if (this._loading) {
-			const loading = new vscode.TreeItem("Loading problems...", vscode.TreeItemCollapsibleState.None);
+			const progress = this._total ? ` ${this._loaded} / ${this._total}` : "";
+			const loading = new vscode.TreeItem(`Loading problems...${progress}`, vscode.TreeItemCollapsibleState.None);
 			loading.iconPath = new vscode.ThemeIcon("sync~spin");
 			return [loading];
+		}
+
+		if (this._loadFailed) {
+			const failed = new vscode.TreeItem("Couldn't load problems", vscode.TreeItemCollapsibleState.None);
+			failed.iconPath = new vscode.ThemeIcon("warning");
+			failed.description = "Click to retry";
+			failed.command = { command: "vs-leet.refresh", title: "Retry" };
+			return [failed];
 		}
 
 		if (!this._problems.length) {

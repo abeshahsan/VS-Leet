@@ -30,7 +30,7 @@ export class BaseLeetQuery {
 }
 
 export class ProblemListQuery extends BaseLeetQuery {
-	buildBody({ categorySlug = "", limit = 4000, skip = 0, filters = {} } = {}) {
+	buildBody({ categorySlug = "", limit = 100, skip = 0, filters = {} } = {}) {
 		return {
 			operationName: "problemsetQuestionList",
 			variables: { categorySlug, limit, skip, filters },

@@ -65,6 +65,24 @@
 				"command": "vs-leet.signInWithCookie",
 				"title": "Sign In with Cookie",
 				"category": "VS-Leet"
+			},
+			{
+				"command": "vs-leet.clearSearch",
+				"title": "Clear Search",
+				"category": "VS-Leet",
+				"icon": "$(close)"
+			},
+			{
+				"command": "vs-leet.clearDifficulty",
+				"title": "Remove Difficulty Filter",
+				"category": "VS-Leet",
+				"icon": "$(close)"
+			},
+			{
+				"command": "vs-leet.clearTag",
+				"title": "Remove Tag Filter",
+				"category": "VS-Leet",
+				"icon": "$(close)"
 			}
 		],
 		"menus": {
@@ -72,6 +90,23 @@
 				{
 					"command": "vs-leet.signInWithCookie",
 					"when": "view == vs-leet.problemsView && !vs-leet.loggedIn"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "vs-leet.clearSearch",
+					"when": "view == vs-leet.problemsView && viewItem == activeSearch",
+					"group": "inline"
+				},
+				{
+					"command": "vs-leet.clearDifficulty",
+					"when": "view == vs-leet.problemsView && viewItem == activeDifficulty",
+					"group": "inline"
+				},
+				{
+					"command": "vs-leet.clearTag",
+					"when": "view == vs-leet.problemsView && viewItem == activeTag",
+					"group": "inline"
 				}
 			],
 			"editor/title": [
@@ -98,6 +133,18 @@
 				{
 					"command": "vs-leet.signInWithCookie",
 					"when": "!vs-leet.loggedIn"
+				},
+				{
+					"command": "vs-leet.clearSearch",
+					"when": "false"
+				},
+				{
+					"command": "vs-leet.clearDifficulty",
+					"when": "false"
+				},
+				{
+					"command": "vs-leet.clearTag",
+					"when": "false"
 				}
 			]
 		},

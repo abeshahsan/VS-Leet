@@ -27,11 +27,12 @@ export function registerCommands(context, provider) {
 			});
 			if (term !== undefined) provider.setSearch(term.trim() || null);
 		}),
-		vscode.commands.registerCommand("vs-leet.toggleEasy", () => provider.toggleFilter("Easy")),
-		vscode.commands.registerCommand("vs-leet.toggleMedium", () => provider.toggleFilter("Medium")),
-		vscode.commands.registerCommand("vs-leet.toggleHard", () => provider.toggleFilter("Hard")),
-		vscode.commands.registerCommand("vs-leet.addTag", async () => addTagLoop(provider)),
-		vscode.commands.registerCommand("vs-leet.removeTag", (tag) => provider.toggleTagFilter(tag)),
+		vscode.commands.registerCommand("vs-leet.addDifficulty", (level) => provider.addDifficulty(level)),
+		vscode.commands.registerCommand("vs-leet.addTag", async () => pickTags(provider)),
+		// The ✕ on an active filter row; VS Code passes the row itself.
+		vscode.commands.registerCommand("vs-leet.clearSearch", () => provider.setSearch(null)),
+		vscode.commands.registerCommand("vs-leet.clearDifficulty", (item) => provider.removeDifficulty(item?.filterValue)),
+		vscode.commands.registerCommand("vs-leet.clearTag", (item) => provider.removeTagFilter(item?.filterValue)),
 
 	);
 
@@ -85,31 +86,28 @@ export function registerCommands(context, provider) {
 	);
 }
 
-async function addTagLoop(provider) {
-	const allTags = new Set();
-	provider._problems.forEach((p) => p.topicTags?.forEach((t) => allTags.add(t.name)));
-	const allTagsList = Array.from(allTags).sort();
-	if (!allTagsList.length) {
-		vscode.window.showWarningMessage("No tags available or all problems need to be loaded first.");
+async function pickTags(provider) {
+	if (provider._loading) {
+		vscode.window.showInformationMessage("Problems are still loading. Pick tags once the list is in.");
+		return;
+	}
+	const counts = new Map();
+	provider._problems.forEach((p) => p.topicTags?.forEach((t) => counts.set(t.name, (counts.get(t.name) || 0) + 1)));
+	if (!counts.size) {
+		vscode.window.showWarningMessage("No tags to pick: the problem list hasn't loaded.");
 		return;
 	}
 
-	while (true) {
-		const tagItems = [
-			{ label: "✅ Done", description: "Finish selecting tags", tag: null },
-			...allTagsList.map((tag) => ({
-				label: `${provider._tagFilters.includes(tag) ? "☑️" : "☐"} ${tag}`,
-				description: provider._tagFilters.includes(tag) ? "Selected" : "",
-				tag,
-			})),
-		];
-
-		const selected = await vscode.window.showQuickPick(tagItems, {
-			placeHolder: `Select tags to toggle (${provider._tagFilters.length} selected) | Click "Done" to finish`,
-		});
-
-		if (!selected || selected.tag === null) break;
-		provider.toggleTagFilter(selected.tag);
-		provider.refresh();
-	}
+	// VS Code's own multi-select: checkboxes, OK to apply, Esc to leave the filters as they were.
+	const items = [...counts.keys()].sort().map((tag) => ({
+		label: tag,
+		description: `${counts.get(tag)}`,
+		picked: provider._tagFilters.includes(tag),
+	}));
+	const picked = await vscode.window.showQuickPick(items, {
+		canPickMany: true,
+		title: "Filter by Tags",
+		placeHolder: "Problems must have every tag you pick",
+	});
+	if (picked) provider.setTagFilters(picked.map((i) => i.label));
 }
