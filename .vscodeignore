@@ -43,7 +43,6 @@ Solutions/**
 chrome-profile/**
 demo.js
 convert-svg-to-png.js
-make-grayscale.js
 esbuild.config.mjs
 .npmignore
 

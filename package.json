@@ -3,7 +3,7 @@
 	"publisher": "abeshahsan",
 	"displayName": "VS-Leet - LeetCode Integration",
 	"description": "Complete LeetCode integration for VS Code - Browse, solve, test, and submit coding problems directly in your editor",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"engines": {
 		"vscode": "^1.90.0"
 	},
@@ -30,7 +30,7 @@
 		"url": "https://github.com/abeshahsan/VS-Leet/issues"
 	},
 	"license": "MIT",
-	"icon": "resources/vs-leet-logo.png",
+	"icon": "resources/vs-leet-logo-color.png",
 	"galleryBanner": {
 		"color": "#1e1e1e",
 		"theme": "dark"
@@ -406,10 +406,7 @@
 		"tailwindcss": "^3.4.18"
 	},
 	"dependencies": {
-		"better-sqlite3": "^12.6.2",
-		"dotenv": "^17.2.3",
 		"node-fetch": "^3.3.2",
-		"open": "^11.0.0",
 		"playwright-core": "^1.66.0",
 		"winston": "^3.18.3"
 	}
