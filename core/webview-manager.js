@@ -6,6 +6,7 @@ import { runRemote, submitSolution } from "./services/leetcode-runner.js";
 import { openProblemFromSlug, sendProblemToPage } from "./services/problem-service.js";
 import logger from "./logger.js";
 import { setDefaultLanguage } from "./utils/storage-manager.js";
+import { pickSolutionDirectory } from "./utils/directory-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
 import { setOpenProblem } from "./editor-actions.js";
 
@@ -88,10 +89,43 @@ function _attachDisposeHandler(panelInstance) {
 	}, null, []);
 }
 
+// Opens (or creates) the solution file. If that fails (e.g. the folder can't be created or
+// written), the message offers another folder or a retry.
+async function openSolutionFile(context, args) {
+	try {
+		await openOrCreateSolutionFile(context, args);
+	} catch (err) {
+		logger.error(`Failed to open solution file: ${err.message}`);
+		await offerSolutionFileFix(context, args, err);
+	}
+}
+
+async function offerSolutionFileFix(context, args, err) {
+	const choice = await vscode.window.showErrorMessage(
+		`Couldn't open the solution file: ${err.message || err}`,
+		"Choose Another Folder",
+		"Try Again"
+	);
+	if (choice === "Choose Another Folder") {
+		try {
+			if (!(await pickSolutionDirectory(context))) return; // picker cancelled
+		} catch (pickErr) {
+			// The picked folder can't be created either: say so, offer the same choices.
+			logger.error(`Failed to use the picked folder: ${pickErr.message}`);
+			return offerSolutionFileFix(context, args, pickErr);
+		}
+		await openSolutionFile(context, args);
+	} else if (choice === "Try Again") {
+		await openSolutionFile(context, args);
+	}
+}
+
 async function _handleWebviewMessage(message, panelInstance, context) {
 	switch (message.command) {
 		case "ready":
-			// The page loaded (first open, its Reload button, or a restore): send the problem.
+		case "retry":
+			// The page loaded (first open, its Reload button, or a restore), or its Try again
+			// button was clicked after a failed download: send the problem, fetching it if needed.
 			try {
 				const slug = await sendProblemToPage(context, panelInstance);
 				// Same as after an open: remember it, and show Run / Submit on its solution files.
@@ -111,13 +145,8 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 
 		case "open-solution-file": {
 			const { slug, langSlug, code } = message;
-			try {
-				await openOrCreateSolutionFile(context, { slug, langSlug, code });
-			} catch (err) {
-				// e.g. the solutions folder can't be created or written
-				logger.error(`Failed to open solution file: ${err.message}`);
-				vscode.window.showErrorMessage(`Couldn't open the solution file: ${err.message || err}`);
-			}
+			// Not awaited: on failure its message waits for a click.
+			openSolutionFile(context, { slug, langSlug, code });
 			break;
 		}
 

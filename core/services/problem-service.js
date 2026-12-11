@@ -21,7 +21,6 @@ function postProblem(context, panel, details) {
 }
 
 export async function openProblemFromSlug(context, slug, panel, { reveal = true } = {}) {
-	const before = panel && shown.get(panel);
 	const signal = sessionSignal(); // the query below uses the same one; aborted on sign-out
 	if (panel) shown.set(panel, { slug, loading: true });
 	try {
@@ -32,8 +31,9 @@ export async function openProblemFromSlug(context, slug, panel, { reveal = true 
 			if (reveal) panel.reveal(vscode.ViewColumn.One);
 		}
 	} catch (err) {
-		// The page keeps showing the problem it had, if any; remember that one.
-		if (panel) before?.details ? shown.set(panel, before) : shown.set(panel, { slug });
+		// The page shows the error for this problem (the one selected in the sidebar), with
+		// Try again; remember the slug so Try again or a reload fetches it.
+		if (panel) shown.set(panel, { slug });
 		// Signed out while loading: the panel closes with the sign-out, nothing to report.
 		if (signal.aborted) throw err;
 		vscode.window.showErrorMessage(`Failed to fetch problem: ${err.message || err}`);

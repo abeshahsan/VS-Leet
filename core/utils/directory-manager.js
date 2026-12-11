@@ -167,6 +167,18 @@ export async function initializeSolutionDirectory(context) {
 }
 
 /**
+ * Folder picker straight away (no notification first), e.g. when the current folder
+ * can't be used. Returns the new folder, or null if cancelled.
+ */
+export async function pickSolutionDirectory(context) {
+	const selectedPath = await showDirectoryPicker();
+	if (!selectedPath) return null;
+	ensureDirectoryExists(selectedPath);
+	await saveSolutionDirectory(context, selectedPath);
+	return selectedPath;
+}
+
+/**
  * Manually trigger directory change (for settings or commands)
  */
 export async function changeSolutionDirectory(context) {
