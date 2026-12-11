@@ -42,7 +42,6 @@ Thumbs.db
 Solutions/**
 chrome-profile/**
 demo.js
-convert-svg-to-png.js
 esbuild.config.mjs
 .npmignore
 

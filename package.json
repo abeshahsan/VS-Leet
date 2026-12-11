@@ -387,7 +387,8 @@
 		"compile": "node esbuild.config.mjs",
 		"compile:production": "node esbuild.config.mjs --production",
 		"watch": "node esbuild.config.mjs --watch",
-		"vscode:prepublish": "npm run build:web && npm run compile:production",
+		"vscode:prepublish": "npm run build:icons && npm run build:web && npm run compile:production",
+		"build:icons": "node scripts/build-icons.js",
 		"build:web": "cd web && npm install && npm run build",
 		"package": "vsce package",
 		"publish": "vsce publish"
