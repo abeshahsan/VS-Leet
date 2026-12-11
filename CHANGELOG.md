@@ -10,6 +10,15 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - New command **VS-Leet: Sign In with Cookie** (also in the Problems view's `...` menu) to choose that way directly, for example when the browser sign-in doesn't work for you
 - Chromium downloaded by earlier versions is no longer used. It is in `%LOCALAPPDATA%\ms-playwright` on Windows (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), about 140 MB, and can be deleted by hand if no other tool on your computer uses Playwright
 - Sign-in waits until LeetCode confirms you are signed in, and no longer checks in a tight loop while you type
+- Tag filter uses VS Code's own multi-select list (checkboxes, OK to apply), with the number of problems for each tag
+- Each active filter (search, difficulty, tag) has a ✕ to remove it; clicking a filter row only turns it on
+- The problem page has an **Open Solution** button, to bring the solution file back after closing it
+- Run and Submit sit next to each other in the editor title bar, before VS Code's Run or Debug button
+- Activity bar icon: thicker lines, filling the space like VS Code's own icons
+
+### Fixed
+- The problem list showed only 100 problems: LeetCode now returns at most 100 per request, so the list loads in pages, with progress in the "Loading problems..." row
+- If the problem list fails to load, the row offers a retry instead of saying "No problems found", and the error no longer repeats on every redraw
 
 ### Removed
 - Install/Uninstall Chromium commands
