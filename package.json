@@ -113,12 +113,12 @@
 				{
 					"command": "vs-leet.runSolution",
 					"when": "resourcePath in vsLeet.solutionPaths",
-					"group": "navigation@-2"
+					"group": "navigation@-3"
 				},
 				{
 					"command": "vs-leet.submitSolution",
 					"when": "resourcePath in vsLeet.solutionPaths",
-					"group": "navigation@-1"
+					"group": "navigation@-2"
 				}
 			],
 			"commandPalette": [
