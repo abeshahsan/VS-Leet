@@ -162,7 +162,7 @@ async function pasteCookieLogin() {
 		title: "Sign in to LeetCode with a cookie",
 		prompt:
 			"In your browser, sign in to leetcode.com and press F12. Open Network, reload the page, " +
-			"right-click any leetcode.com request, choose Copy > Copy as cURL, and paste it here. " +
+			"right-click any leetcode.com request (one should be at the top), choose Copy > Copy as cURL, and paste it here. " +
 			"The LEETCODE_SESSION value on its own also works.",
 		placeHolder: "Paste here",
 		password: true,
