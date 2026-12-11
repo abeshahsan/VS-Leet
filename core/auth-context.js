@@ -4,19 +4,28 @@ import { runLoginProcess } from "./login-manager.js";
 import logger from "./logger.js";
 import { getCookies, setCookies, setCsrfToken } from "./utils/storage-manager.js";
 
+// LeetCode username of the signed-in user, for "Open Profile on LeetCode".
+let currentUsername = null;
+
+export function getUsername() {
+	return currentUsername;
+}
+
 export async function refreshSidebar(context, provider) {
 	const stored_cookies = getCookies(context);
 	let loggedIn = false;
+	currentUsername = null;
 
 	if (stored_cookies) {
 		logger.info("Stored cookies found. Validating...");
-		const isValid = await validateCookie(stored_cookies);
-		logger.info(`Stored Cookie validation result: ${isValid}`);
-		if (!isValid) {
+		const username = await validateCookie(stored_cookies);
+		logger.info(`Stored Cookie validation result: ${username !== null}`);
+		if (username === null) {
 			await setCookies(context, null);
 			await setCsrfToken(context, null);
 		} else {
 			loggedIn = true;
+			currentUsername = username;
 		}
 	}
 
@@ -62,6 +71,7 @@ export async function signOut(context, provider) {
 	await refreshSidebar(context, provider);
 }
 
+// Returns the username ("" if LeetCode omits it) when signed in, otherwise null.
 export async function validateCookie(cookies) {
 	try {
 		const res = await fetch("https://leetcode.com/graphql", {
@@ -71,15 +81,16 @@ export async function validateCookie(cookies) {
 				Cookie: cookies,
 			},
 			body: JSON.stringify({
-				query: `query { userStatus { isSignedIn } }`,
+				query: `query { userStatus { isSignedIn username } }`,
 			}),
 		});
 
-		if (!res.ok) return false;
+		if (!res.ok) return null;
 
 		const data = await res.json();
-		return data?.data?.userStatus?.isSignedIn === true;
+		const status = data?.data?.userStatus;
+		return status?.isSignedIn === true ? status.username || "" : null;
 	} catch (e) {
-		return false;
+		return null;
 	}
 }

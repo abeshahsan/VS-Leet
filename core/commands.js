@@ -1,7 +1,6 @@
 import * as vscode from "vscode";
 import { openProblemFromExtension } from "./webview-manager.js";
-import { refreshSidebar, signIn, signInWithCookie, signOut } from "./auth-context.js";
-import { openSettingsView } from "./settings-view.js";
+import { getUsername, refreshSidebar, signIn, signInWithCookie, signOut } from "./auth-context.js";
 import { leetcodeOutputChannel } from "../output-logger.js";
 import { changeSolutionDirectory } from "./utils/directory-manager.js";
 import { clearStorage } from "./utils/storage-manager.js";
@@ -55,6 +54,14 @@ export function registerCommands(context, provider) {
 		vscode.commands.registerCommand("vs-leet.signOut", async () => {
 			await signOut(context, provider);
 		}),
+		vscode.commands.registerCommand("vs-leet.openProfile", async () => {
+			const username = getUsername();
+			if (!username) {
+				vscode.window.showWarningMessage("Couldn't find your LeetCode username. Try signing in again.");
+				return;
+			}
+			await vscode.env.openExternal(vscode.Uri.parse(`https://leetcode.com/u/${encodeURIComponent(username)}/`));
+		}),
 		vscode.commands.registerCommand("vs-leet.refreshStatus", async () => {
 			leetcodeOutputChannel.appendLine("Refreshing authentication status...");
 			await refreshSidebar(context, provider);
@@ -64,7 +71,7 @@ export function registerCommands(context, provider) {
 	// Settings
 	context.subscriptions.push(
 		vscode.commands.registerCommand("vs-leet.openSettings", () => {
-			openSettingsView(context);
+			vscode.commands.executeCommand("workbench.action.openSettings", `@ext:${context.extension.id}`);
 		}),
 		vscode.commands.registerCommand("vs-leet.changeSolutionDirectory", async () => {
 			const newPath = await changeSolutionDirectory(context);

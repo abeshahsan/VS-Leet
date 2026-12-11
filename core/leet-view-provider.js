@@ -111,6 +111,7 @@ export class LeetViewProvider {
 		const problemsLabel = this._buildProblemsLabel();
 		const problemsRoot = new vscode.TreeItem(problemsLabel, vscode.TreeItemCollapsibleState.Expanded);
 		problemsRoot.iconPath = new vscode.ThemeIcon("list-tree");
+		problemsRoot.contextValue = "problemsRoot";
 		return problemsRoot;
 	}
 

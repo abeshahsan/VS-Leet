@@ -62,9 +62,36 @@
 				"enablement": "vsLeet.hasProblem"
 			},
 			{
+				"command": "vs-leet.signIn",
+				"title": "Sign In",
+				"category": "VS-Leet"
+			},
+			{
 				"command": "vs-leet.signInWithCookie",
 				"title": "Sign In with Cookie",
 				"category": "VS-Leet"
+			},
+			{
+				"command": "vs-leet.signOut",
+				"title": "Sign Out",
+				"category": "VS-Leet"
+			},
+			{
+				"command": "vs-leet.openProfile",
+				"title": "Open Profile on LeetCode",
+				"category": "VS-Leet"
+			},
+			{
+				"command": "vs-leet.openSettings",
+				"title": "Settings",
+				"category": "VS-Leet",
+				"icon": "$(settings-gear)"
+			},
+			{
+				"command": "vs-leet.refresh",
+				"title": "Refresh Problems",
+				"category": "VS-Leet",
+				"icon": "$(refresh)"
 			},
 			{
 				"command": "vs-leet.clearSearch",
@@ -85,14 +112,54 @@
 				"icon": "$(close)"
 			}
 		],
+		"submenus": [
+			{
+				"id": "vs-leet.account",
+				"label": "Account",
+				"icon": "$(account)"
+			}
+		],
 		"menus": {
 			"view/title": [
 				{
+					"submenu": "vs-leet.account",
+					"when": "view == vs-leet.problemsView",
+					"group": "navigation@1"
+				},
+				{
+					"command": "vs-leet.openSettings",
+					"when": "view == vs-leet.problemsView",
+					"group": "navigation@2"
+				}
+			],
+			"vs-leet.account": [
+				{
+					"command": "vs-leet.openProfile",
+					"when": "vs-leet.loggedIn",
+					"group": "1_account@1"
+				},
+				{
+					"command": "vs-leet.signOut",
+					"when": "vs-leet.loggedIn",
+					"group": "1_account@2"
+				},
+				{
+					"command": "vs-leet.signIn",
+					"when": "!vs-leet.loggedIn",
+					"group": "1_account@1"
+				},
+				{
 					"command": "vs-leet.signInWithCookie",
-					"when": "view == vs-leet.problemsView && !vs-leet.loggedIn"
+					"when": "!vs-leet.loggedIn",
+					"group": "1_account@2"
 				}
 			],
 			"view/item/context": [
+				{
+					"command": "vs-leet.refresh",
+					"when": "view == vs-leet.problemsView && viewItem == problemsRoot",
+					"group": "inline"
+				},
 				{
 					"command": "vs-leet.clearSearch",
 					"when": "view == vs-leet.problemsView && viewItem == activeSearch",
@@ -131,8 +198,24 @@
 					"when": "vsLeet.hasProblem"
 				},
 				{
+					"command": "vs-leet.signIn",
+					"when": "!vs-leet.loggedIn"
+				},
+				{
 					"command": "vs-leet.signInWithCookie",
 					"when": "!vs-leet.loggedIn"
+				},
+				{
+					"command": "vs-leet.signOut",
+					"when": "vs-leet.loggedIn"
+				},
+				{
+					"command": "vs-leet.openProfile",
+					"when": "vs-leet.loggedIn"
+				},
+				{
+					"command": "vs-leet.refresh",
+					"when": "vs-leet.loggedIn"
 				},
 				{
 					"command": "vs-leet.clearSearch",
