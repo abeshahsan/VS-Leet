@@ -1,3 +1,4 @@
+import { clearProblemCache } from "./problem-cache.js";
 /**
  * Centralized storage manager for VS-Leet extension
  * All global storage is managed through a single JSON structure
@@ -106,6 +107,7 @@ export async function setStorageValue(context, path, value) {
  */
 export async function clearStorage(context) {
 	await saveStorage(context, JSON.parse(JSON.stringify(DEFAULT_STORAGE)));
+	clearProblemCache(context);
 	try {
 		const { default: logger } = await import("../logger.js");
 		logger.info("Storage cleared");

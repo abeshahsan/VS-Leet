@@ -2,6 +2,8 @@ import * as vscode from "vscode";
 import { ProblemListQuery } from "./services/leetcode-queries.js";
 import logger from "./logger.js";
 import { getCookies } from "./utils/storage-manager.js";
+import { readProblemCache, writeProblemCache } from "./utils/problem-cache.js";
+import { getUsername } from "./auth-context.js";
 
 const PAGE_SIZE = 100; // LeetCode's cap per request
 const PARALLEL_PAGES = 8;
@@ -20,6 +22,7 @@ export class LeetViewProvider {
 		this._problems = [];
 		this._loading = false;
 		this._loadFailed = false;
+		this._updating = false; // showing the saved list while a fresh one loads
 		this._loadRun = 0;
 		this._loaded = 0;
 		this._total = 0;
@@ -39,6 +42,7 @@ export class LeetViewProvider {
 	cleanup() {
 		this._problems = [];
 		this._loading = false;
+		this._updating = false;
 		this._loadFailed = false;
 		this._loadRun++; // drop any load still running
 		this.update();
@@ -117,6 +121,7 @@ export class LeetViewProvider {
 		const problemsRoot = new vscode.TreeItem(problemsLabel, vscode.TreeItemCollapsibleState.Expanded);
 		problemsRoot.iconPath = new vscode.ThemeIcon("list-tree");
 		problemsRoot.contextValue = "problemsRoot";
+		if (this._updating) problemsRoot.description = "Updating…";
 		return problemsRoot;
 	}
 
@@ -188,19 +193,21 @@ export class LeetViewProvider {
 	}
 
 	_buildAddTagItem() {
-		const addTagItem = new vscode.TreeItem("Add Tag Filter", vscode.TreeItemCollapsibleState.None);
+		// The picker adds and removes tags, so not "Add Tag Filter"
+		const addTagItem = new vscode.TreeItem("Filter by Tags", vscode.TreeItemCollapsibleState.None);
 		addTagItem.iconPath = new vscode.ThemeIcon("add");
-		addTagItem.command = { command: "vs-leet.addTag", title: "Add Tag Filter" };
-		addTagItem.description = "Select tags";
+		addTagItem.command = { command: "vs-leet.addTag", title: "Filter by Tags" };
 		return addTagItem;
 	}
 
 	// LeetCode returns at most 100 problems per request: read `total` from the first page,
 	// then fetch the rest a few pages at a time, updating the loading row as pages arrive.
-	async _loadProblems(cookies) {
+	// In the background (a saved list is shown), the saved list stays until the new one is complete.
+	async _loadProblems(cookies, { background = false } = {}) {
 		const run = ++this._loadRun;
 		const stale = () => run !== this._loadRun;
-		this._loading = true;
+		this._loading = !background;
+		this._updating = background;
 		this._loaded = 0;
 		this._total = 0;
 		this.update();
@@ -232,23 +239,40 @@ export class LeetViewProvider {
 				this.update();
 			}
 		} catch (e) {
-			if (stale()) return;
+			// Stale: Refresh or sign-out started over (sign-out also aborts the requests).
+			if (stale() || client.signal.aborted) return;
+			if (background) {
+				vscode.window.showErrorMessage(`Couldn't update the problem list, showing the saved one: ${e.message || e}`);
+				this._updating = false;
+				this.update();
+				return;
+			}
 			const got = pages.flat().length;
 			const part = got ? ` (loaded ${got} of ${this._total})` : "";
 			vscode.window.showErrorMessage(`Failed to load problems${part}: ${e.message || e}`);
 		}
 
 		if (stale()) return;
-		this._problems = pages.flat();
+		const problems = pages.flat();
+		if (problems.length && problems.length >= this._total) writeProblemCache(this.context, getUsername(), problems);
+		this._problems = problems;
 		// Don't retry on every redraw after a failure; Refresh (cleanup) clears this.
 		this._loadFailed = !this._problems.length;
 		this._loading = false;
+		this._updating = false;
 		this.update();
 	}
 
 	async _getProblemItems(cookies) {
 		if (!this._problems.length && !this._loading && !this._loadFailed) {
-			this._loadProblems(cookies);
+			// Show the list saved last time at once, and fetch the current one behind it.
+			const saved = readProblemCache(this.context, getUsername());
+			if (saved) {
+				this._problems = saved;
+				this._loadProblems(cookies, { background: true });
+			} else {
+				this._loadProblems(cookies);
+			}
 		}
 
 		if (this._loading) {

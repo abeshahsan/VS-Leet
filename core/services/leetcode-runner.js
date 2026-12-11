@@ -10,6 +10,7 @@ import { leetcodeOutputChannel } from "../../output-logger.js";
 import { getActiveSolutionDirectory } from "../utils/directory-manager.js";
 import { getCookies, getCsrfToken } from "../utils/storage-manager.js";
 import { showResult, runBody, submitBody } from "./result-panel.js";
+import { sessionSignal, CANCELLED_MESSAGE } from "../utils/session.js";
 
 // The solution file a run or submit reads, for the result panel.
 function solutionPath(context, slug, langSlug) {
@@ -69,6 +70,7 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 		throw new Error("Missing required parameters: slug and langSlug");
 	}
 	const filePath = solutionPath(context, slug, langSlug);
+	const signal = sessionSignal(); // aborted on sign-out
 	showResult(filePath, "Run", null);
 
 	try {
@@ -104,7 +106,7 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 				obj: postObj,
 				text: postText,
 				status: postStatus,
-			} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`);
+			} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`, signal);
 			interpretId = postObj?.interpret_id || postObj?.interpretation_id;
 			logger.debug(`[run-remote] POST status: ${postStatus}`);
 			// logger.debug(`[run-remote] POST response: ${postText}`);
@@ -131,7 +133,8 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 			(checkObj) => {
 				const state = checkObj?.state || checkObj?.status_msg || "";
 				return /SUCCESS|FINISHED|Accepted|AC/i.test(state);
-			}
+			},
+			signal
 		);
 
 		if (final) {
@@ -144,13 +147,15 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 		panel?.webview.postMessage({ command: "runResponse", data: final || { error: "Timeout" } });
 	} catch (err) {
 		logger.debug(`[run-remote] Error: ${err.message}`);
-		showResult(filePath, "Run", runBody({ error: String(err) }));
-		panel?.webview.postMessage({ command: "runError", error: String(err) });
+		const error = signal.aborted ? CANCELLED_MESSAGE : String(err);
+		showResult(filePath, "Run", runBody({ error }));
+		panel?.webview.postMessage({ command: "runError", error });
 	}
 }
 
 export async function submitSolution(panel, context, { slug, id, langSlug, params }) {
 	const filePath = solutionPath(context, slug, langSlug);
+	const signal = sessionSignal(); // aborted on sign-out
 	showResult(filePath, "Submit", null);
 	try {
 		logger.debug(`[submit-code] Starting with slug=${slug}, lang=${langSlug}`);
@@ -176,7 +181,7 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 			obj: postObj,
 			text: postText,
 			status: postStatus,
-		} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`);
+		} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`, signal);
 		logger.debug(`[submit-code] POST status: ${postStatus}`);
 		logger.debug(`[submit-code] POST response: ${postText}`);
 
@@ -200,7 +205,8 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 			`https://leetcode.com/problems/${slug}/`,
 			(checkObj) => {
 				return checkObj?.state === "SUCCESS" || checkObj?.state === "FAILURE" || checkObj?.state === "ERROR";
-			}
+			},
+			signal
 		);
 
 		logger.debug(`[submit-code] Final result: ${JSON.stringify(final, null, 2)}`);
@@ -208,8 +214,9 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 		panel?.webview.postMessage({ command: "submitResponse", data: final || { error: "Timeout" } });
 	} catch (err) {
 		logger.debug(`[submit-code] Error: ${err.message}`);
-		showResult(filePath, "Submit", submitBody({ error: String(err) }));
-		panel?.webview.postMessage({ command: "submitError", error: String(err) });
+		const error = signal.aborted ? CANCELLED_MESSAGE : String(err);
+		showResult(filePath, "Submit", submitBody({ error }));
+		panel?.webview.postMessage({ command: "submitError", error });
 	}
 }
 
@@ -224,9 +231,10 @@ async function _getQuestionIdSafe(cookieStr, slug) {
 	}
 }
 
-async function _postJson(url, payload, cookieStr, csrftoken, referer) {
+async function _postJson(url, payload, cookieStr, csrftoken, referer, signal) {
 	const res = await fetch(url, {
 		method: "POST",
+		signal,
 		headers: {
 			"Content-Type": "application/json",
 			Origin: "https://leetcode.com",
@@ -243,11 +251,13 @@ async function _postJson(url, payload, cookieStr, csrftoken, referer) {
 	return { obj, text, status: res.status };
 }
 
-async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFinal) {
+async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFinal, signal) {
 	for (let attempt = 1; attempt <= 60; attempt++) {
 		await new Promise((r) => setTimeout(r, 1000));
+		if (signal?.aborted) throw new Error(CANCELLED_MESSAGE);
 		const checkRes = await fetch(checkUrl, {
 			method: "GET",
+			signal,
 			headers: {
 				"Content-Type": "application/json",
 				Origin: "https://leetcode.com",

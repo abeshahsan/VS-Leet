@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import ProblemDetails from "../../models/problem-details.js";
 import { ProblemDetailsQuery } from "./leetcode-queries.js";
 import { getDefaultLanguage, getCookies } from "../utils/storage-manager.js";
+import { sessionSignal } from "../utils/session.js";
 
 // What each problem panel shows: { slug, details } once loaded, { slug, loading } while fetching.
 // Kept so the problem can be sent again when the page reloads (see sendProblemToPage).
@@ -21,6 +22,7 @@ function postProblem(context, panel, details) {
 
 export async function openProblemFromSlug(context, slug, panel, { reveal = true } = {}) {
 	const before = panel && shown.get(panel);
+	const signal = sessionSignal(); // the query below uses the same one; aborted on sign-out
 	if (panel) shown.set(panel, { slug, loading: true });
 	try {
 		const details = await getProblemDetailsJson(context, slug);
@@ -32,6 +34,8 @@ export async function openProblemFromSlug(context, slug, panel, { reveal = true 
 	} catch (err) {
 		// The page keeps showing the problem it had, if any; remember that one.
 		if (panel) before?.details ? shown.set(panel, before) : shown.set(panel, { slug });
+		// Signed out while loading: the panel closes with the sign-out, nothing to report.
+		if (signal.aborted) throw err;
 		vscode.window.showErrorMessage(`Failed to fetch problem: ${err.message || err}`);
 		// Tell the page too; otherwise it keeps showing "Loading problem…".
 		panel?.webview.postMessage({ command: "problemDetailsError", error: `Failed to fetch problem: ${err.message || err}` });

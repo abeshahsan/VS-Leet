@@ -1,9 +1,13 @@
+import { sessionSignal } from "../utils/session.js";
+
 export class BaseLeetQuery {
 	constructor(options = {}) {
 		this.endpoint = "https://leetcode.com/graphql";
 
 		this.cookieStr = options.cookies || "";
 		this.csrftoken = options.csrftoken || "";
+		// Aborted on sign-out (see utils/session.js)
+		this.signal = options.signal || sessionSignal();
 	}
 
 	baseHeaders() {
@@ -19,6 +23,7 @@ export class BaseLeetQuery {
 			method: "POST",
 			headers: { ...this.baseHeaders(), ...extraHeaders },
 			body: JSON.stringify(body),
+			signal: this.signal,
 		});
 		const json = await res.json().catch(() => ({}));
 		if (!res.ok) {

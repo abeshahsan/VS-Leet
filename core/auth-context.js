@@ -3,6 +3,8 @@ import { closeWebview } from "./webview-manager.js";
 import { runLoginProcess } from "./login-manager.js";
 import logger from "./logger.js";
 import { getCookies, setCookies, setCsrfToken } from "./utils/storage-manager.js";
+import { endSession } from "./utils/session.js";
+import { clearProblemCache } from "./utils/problem-cache.js";
 
 // LeetCode username of the signed-in user, for "Open Profile on LeetCode".
 let currentUsername = null;
@@ -36,8 +38,7 @@ export async function refreshSidebar(context, provider) {
 		logger.info("User is logged in. Refreshing sidebar...");
 		await provider.cleanup();
 	} else {
-		provider._problems = [];
-		provider.refresh();
+		provider.cleanup(); // also drops a list load in progress
 	}
 }
 
@@ -52,19 +53,22 @@ export async function signInWithCookie(context, provider) {
 }
 
 export async function signOut(context, provider) {
+	// Stop every LeetCode request still running (problem list, problem download, Run / Submit)
+	endSession();
+
 	// Clear all stored data
 	await setCookies(context, null);
 	await setCsrfToken(context, null);
-	
+	clearProblemCache(context); // holds this user's Solved / Attempted marks
+
 	// Update context immediately
 	await vscode.commands.executeCommand("setContext", "vs-leet.loggedIn", false);
-	
-	// Clear problems from sidebar
-	provider._problems = [];
+
+	// Clear problems from sidebar (cleanup also drops a list load in progress)
 	provider._filters = [];
 	provider._searchTerm = null;
 	provider._tagFilters = [];
-	provider.refresh();
+	provider.cleanup();
 	
 	vscode.window.showInformationMessage("Logged out successfully.");
 	closeWebview();
