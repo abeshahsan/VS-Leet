@@ -1,9 +1,6 @@
 .vscode/**
 .vscode-test/**
-test/**
 .gitignore
-.yarnrc
-vsc-extension-quickstart.md
 **/jsconfig.json
 **/*.map
 **/eslint.config.mjs
@@ -18,17 +15,14 @@ node_modules/**
 
 .parcel-cache/**
 **/.parcel-cache/**
-.vscode-test/
 web/node_modules/**
 web/.parcel-cache/**
 web/src/**
 web/*.config.*
 web/package*.json
-web/README.md
+web/.gitignore
 scripts/**
-.eslintrc.*
-.prettierrc
-.editorconfig
+resources/vs-leet-logo-color.svg
 *.test.js
 *.spec.js
 **/__tests__/**
@@ -40,14 +34,10 @@ Thumbs.db
 .env
 .env.*
 Solutions/**
-chrome-profile/**
-demo.js
 esbuild.config.mjs
-.npmignore
 
 # Source files (bundled into dist/)
 extension.js
 output-logger.js
 core/**
 models/**
-esbuild.config.mjs

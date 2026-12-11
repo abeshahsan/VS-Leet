@@ -307,16 +307,6 @@
 			"type": "object",
 			"title": "VS-Leet",
 			"properties": {
-				"vs-leet.autoShow": {
-					"type": "boolean",
-					"default": false,
-					"description": "Automatically show the problem browser when VS Code starts"
-				},
-				"vs-leet.solutionFolder": {
-					"type": "string",
-					"default": "Solutions",
-					"description": "Folder name for storing solution files"
-				},
 				"vs-leet.defaultLanguage": {
 					"type": "string",
 					"default": "cpp",
@@ -363,16 +353,6 @@
 						"Elixir"
 					],
 					"description": "Default programming language for solutions"
-				},
-				"vs-leet.showTopicTags": {
-					"type": "boolean",
-					"default": true,
-					"description": "Show topic tags in problem descriptions"
-				},
-				"vs-leet.workspaceFolder": {
-					"type": "string",
-					"default": "",
-					"description": "Custom workspace folder path for solutions"
 				}
 			}
 		},
@@ -381,9 +361,7 @@
 		}
 	},
 	"scripts": {
-		"lint": "eslint .",
-		"pretest": "npm run lint",
-		"test": "vscode-test",
+		"lint": "eslint . && npm --prefix web run lint",
 		"compile": "node esbuild.config.mjs",
 		"compile:production": "node esbuild.config.mjs --production",
 		"watch": "node esbuild.config.mjs --watch",
@@ -394,17 +372,11 @@
 		"publish": "vsce publish"
 	},
 	"devDependencies": {
-		"@types/mocha": "^10.0.10",
 		"@types/node": "22.x",
 		"@types/vscode": "^1.90.0",
-		"@vscode/test-cli": "^0.0.11",
-		"@vscode/test-electron": "^2.5.2",
-		"autoprefixer": "^10.4.21",
 		"esbuild": "^0.27.2",
 		"eslint": "^9.36.0",
-		"postcss": "^8.5.6",
-		"sharp": "^0.34.5",
-		"tailwindcss": "^3.4.18"
+		"sharp": "^0.34.5"
 	},
 	"dependencies": {
 		"node-fetch": "^3.3.2",

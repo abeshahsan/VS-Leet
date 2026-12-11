@@ -1,43 +1,28 @@
 import globals from "globals";
 
-const rules = {
-    "no-const-assign": "warn",
-    "no-this-before-super": "warn",
-    "no-undef": "warn",
-    "no-unreachable": "warn",
-    "no-unused-vars": "off",
-    "constructor-super": "warn",
-    "valid-typeof": "warn",
-};
-
+// The extension (Node). The problem page in web/ has its own config with the React rules
+// (web/eslint.config.js); `npm run lint` runs both.
 export default [{
-    ignores: ["dist/**", "web/dist/**", "web/.parcel-cache/**"],
+    ignores: ["dist/**", "web/**"],
 }, {
     files: ["**/*.js"],
-    ignores: ["web/src/**"],
     languageOptions: {
         globals: {
             ...globals.commonjs,
             ...globals.node,
-            ...globals.mocha,
         },
 
         ecmaVersion: 2022,
         sourceType: "module",
     },
 
-    rules,
-}, {
-    // The problem page (React, built by Parcel, runs in the webview)
-    files: ["web/src/**/*.{js,jsx}"],
-    languageOptions: {
-        globals: {
-            ...globals.browser,
-        },
-        ecmaVersion: 2022,
-        sourceType: "module",
-        parserOptions: { ecmaFeatures: { jsx: true } },
+    rules: {
+        "no-const-assign": "warn",
+        "no-this-before-super": "warn",
+        "no-undef": "warn",
+        "no-unreachable": "warn",
+        "no-unused-vars": "off",
+        "constructor-super": "warn",
+        "valid-typeof": "warn",
     },
-
-    rules,
 }];

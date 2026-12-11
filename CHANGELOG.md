@@ -34,6 +34,7 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - Install/Uninstall Chromium commands
 - Unused puppeteer packages; `playwright` replaced by the smaller `playwright-core`
 - Unused packages `better-sqlite3`, `dotenv` and `open`
+- Settings that had no effect: `vs-leet.autoShow`, `vs-leet.solutionFolder`, `vs-leet.showTopicTags`, `vs-leet.workspaceFolder`
 
 ## [1.0.3] - 2025-12-19
 

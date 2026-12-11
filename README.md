@@ -33,9 +33,8 @@ VS-Leet brings the complete LeetCode workflow into your editor, allowing you to 
 
 ## Configuration
 
-Configure solution storage location and default language in VS Code settings:
-
-- `vs-leet.solutionFolder` — Folder name for storing solution files (default: "Solutions")
+- **Solutions folder:** the first time, VS-Leet asks where to save your solutions, and checks again once a week. If the folder can't be used, the error message lets you choose another one.
+- **Language:** the language you pick on the problem page is remembered for the next problem.
 
 ---
 

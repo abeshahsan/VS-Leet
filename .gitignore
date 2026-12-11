@@ -1,4 +1,3 @@
-...existing code...
 # Node modules and build output
 node_modules/
 dist/
@@ -50,4 +49,6 @@ test-results/
 *.sw?
 
 Solutions/
-demo.js
+
+# Packaged extension
+*.vsix
