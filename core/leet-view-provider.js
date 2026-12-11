@@ -195,7 +195,7 @@ export class LeetViewProvider {
 	_buildAddTagItem() {
 		// The picker adds and removes tags, so not "Add Tag Filter"
 		const addTagItem = new vscode.TreeItem("Filter by Tags", vscode.TreeItemCollapsibleState.None);
-		addTagItem.iconPath = new vscode.ThemeIcon("add");
+		addTagItem.iconPath = new vscode.ThemeIcon("tag");
 		addTagItem.command = { command: "vs-leet.addTag", title: "Filter by Tags" };
 		return addTagItem;
 	}
