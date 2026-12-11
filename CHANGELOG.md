@@ -21,16 +21,19 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - Activity bar icon: thicker lines, filling the space like VS Code's own icons
 - The problem list is saved between sessions: on start the saved list shows at once and is updated in the background ("Updating…" on the Problems row). Sign Out and Clear Storage delete it
 - Signing out cancels every LeetCode request in progress: loading the list, opening a problem, Run and Submit
-- "Add Tag Filter" is now **Filter by Tags**
+- "Add Tag Filter" is now **Filter by Tags**, with a tag icon
+- The extension page icon is the coloured logo (blue and orange brackets, green dot); it was a black and orange version
+- If a problem fails to download, the problem page shows the error with a **Try again** button, also when another problem was on the page before (it used to keep showing that one)
 
 ### Fixed
 - The problem list showed only 100 problems: LeetCode now returns at most 100 per request, so the list loads in pages, with progress in the "Loading problems..." row
 - If the problem list fails to load, the row offers a retry instead of saying "No problems found", and the error no longer repeats on every redraw
-- If the solution file can't be created or opened (for example a file named `Solutions` is in the way), a message says so instead of failing silently
+- If the solution file can't be created or opened (for example a file named `Solutions` is in the way), a message says so instead of failing silently, with **Choose Another Folder** and **Try Again**
 
 ### Removed
 - Install/Uninstall Chromium commands
 - Unused puppeteer packages; `playwright` replaced by the smaller `playwright-core`
+- Unused packages `better-sqlite3`, `dotenv` and `open`
 
 ## [1.0.3] - 2025-12-19
 
