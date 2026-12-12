@@ -17,7 +17,6 @@ const DEFAULT_STORAGE = {
 	},
 	preferences: {
 		solutionDirectory: null,
-		lastDirectoryPrompt: null,
 	},
 	ui: {
 		lastProblemSlug: null,
@@ -171,14 +170,6 @@ export function getSolutionDirectory(context) {
 
 export async function setSolutionDirectory(context, path) {
 	await setStorageValue(context, "preferences.solutionDirectory", path);
-}
-
-export function getLastDirectoryPrompt(context) {
-	return getStorageValue(context, "preferences.lastDirectoryPrompt");
-}
-
-export async function setLastDirectoryPrompt(context, timestamp) {
-	await setStorageValue(context, "preferences.lastDirectoryPrompt", timestamp);
 }
 
 // UI State
