@@ -310,13 +310,15 @@ export class LeetViewProvider {
 			.join(", ");
 		const tagText = tags ? ` • ${tags}` : "";
 
-		item.tooltip = `${q.difficulty} • ${Math.round(q.acRate)}%${tagText}`;
+		const premium = q.isPaidOnly ? " • Premium" : "";
+		item.tooltip = `${q.difficulty}${premium} • ${Math.round(q.acRate)}%${tagText}`;
 
 		item.iconPath = new vscode.ThemeIcon("circle-filled", difficultyColor(q.difficulty));
 
-		// Only set when there is a status: even blank text takes width and makes long titles end in "…".
+		// Only set when there is something to say: even blank text takes width and makes long titles end in "…".
 		const status = q?.status === "ac" ? "✅ Solved" : q?.status === "notac" ? "⚠️ Attempted" : undefined;
-		if (status) item.description = status;
+		const description = [q.isPaidOnly && "Premium", status].filter(Boolean).join(" · ");
+		if (description) item.description = description;
 		item.command = { command: "vs-leet.openProblem", title: "Open Problem", arguments: [q.titleSlug] };
 		return item;
 	}

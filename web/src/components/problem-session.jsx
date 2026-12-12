@@ -61,11 +61,16 @@ export default function ProblemSession({ data, onBack }) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [problem?.titleSlug, defaultLang]);
 
+	// A Premium problem without access (not subscribed, or signed out): LeetCode sends only
+	// its title and difficulty; no description, test cases or starter code.
+	const locked = !!problem?.isPaidOnly && !problem?.content;
+
 	return (
 		<div className='h-full flex flex-col bg-vs-bg text-vs-fg'>
-			{/* Header */}
-			<div className='flex items-center justify-between gap-4 px-4 py-3 bg-vs-header border-b border-vs-border'>
-				<div className='flex items-center gap-3 min-w-0'>
+			{/* Header. When the column is too narrow for the title and the language controls side
+			    by side, the controls move to a second row and the title wraps; it is never cut. */}
+			<div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 bg-vs-header border-b border-vs-border'>
+				<div className='flex items-center gap-3 min-w-0 flex-1 basis-64'>
 					{onBack && (
 						<button
 							onClick={onBack}
@@ -75,8 +80,8 @@ export default function ProblemSession({ data, onBack }) {
 							Back
 						</button>
 					)}
-					<div className='flex items-baseline gap-3 min-w-0'>
-						<h2 className='text-lg font-semibold text-vs-fg truncate'>
+					<div className='flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0'>
+						<h2 className='text-lg font-semibold text-vs-fg break-words min-w-0'>
 							{problem?.questionFrontendId ? `${problem.questionFrontendId}. ` : ""}
 							{problem?.title || "Problem"}
 						</h2>
@@ -85,6 +90,7 @@ export default function ProblemSession({ data, onBack }) {
 								{problem.difficulty}
 							</span>
 						)}
+						{problem?.isPaidOnly && <span className='text-sm text-vs-muted'>Premium</span>}
 					</div>
 				</div>
 
@@ -127,10 +133,31 @@ export default function ProblemSession({ data, onBack }) {
 				</div>
 			</div>
 
-			{/* Problem pane with integrated tabs */}
-			<div className='flex-1 overflow-hidden'>
-				<ProblemPane problem={problem} />
-			</div>
+			{locked ? (
+				<div className='px-4 py-6 max-w-xl'>
+					<h3 className='font-semibold text-vs-fg'>This is a Premium problem</h3>
+					<p className='mt-2 text-sm text-vs-muted'>
+						LeetCode shares it only with Premium subscribers, so its description, test cases and
+						starter code can't be shown here. If you have Premium, sign in to VS-Leet with that
+						account.
+					</p>
+					{problem?.titleSlug && (
+						// Opened by the extension (as Open Profile on LeetCode is), in your browser.
+						<button
+							type='button'
+							onClick={() => window.vscode?.postMessage({ command: "open-on-leetcode", slug: problem.titleSlug })}
+							className='btn-secondary mt-4 text-sm px-3 py-1 rounded'
+						>
+							Open on LeetCode
+						</button>
+					)}
+				</div>
+			) : (
+				/* Problem pane with integrated tabs */
+				<div className='flex-1 overflow-hidden'>
+					<ProblemPane problem={problem} />
+				</div>
+			)}
 		</div>
 	);
 }

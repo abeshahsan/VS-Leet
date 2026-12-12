@@ -162,6 +162,15 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 			break;
 		}
 
+		case "open-on-leetcode": {
+			// The Premium notice's button. Only LeetCode's own problem page, with the slug escaped.
+			const { slug } = message;
+			if (typeof slug === "string" && slug) {
+				await vscode.env.openExternal(vscode.Uri.parse(`https://leetcode.com/problems/${encodeURIComponent(slug)}/`));
+			}
+			break;
+		}
+
 		case "language-changed": {
 			// For this problem only; the next one opens in the vs-leet.defaultLanguage setting.
 			const { langSlug } = message;

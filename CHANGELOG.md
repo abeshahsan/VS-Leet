@@ -26,8 +26,12 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The extension page icon is the coloured logo (blue and orange brackets, green dot); it was a black and orange version
 - If a problem fails to download, the problem page shows the error with a **Try again** button, also when another problem was on the page before (it used to keep showing that one)
 - The solution file opens as a preview tab (italic title): the next problem's file replaces it, unless you typed in it or double-clicked its tab, so earlier solutions no longer pile up as tabs. VS-Leet no longer closes your other open editors
+- The problem page tab shows the problem's name (it said "VS-Leet" for every problem) and the VS-Leet logo
+- Premium problems say **Premium** in the sidebar and on the problem page. Without Premium, the page explains that LeetCode shares the problem only with subscribers and offers **Open on LeetCode**, instead of an empty description and test case
+- The problem page is smaller and loads faster (the page's code is minified)
 
 ### Fixed
+- In a narrow column, the problem title was cut down to "1. …"; now it wraps, and the language controls move to a second row
 - The problem list showed only 100 problems: LeetCode now returns at most 100 per request, so the list loads in pages, with progress in the "Loading problems..." row
 - If the problem list fails to load, the row offers a retry instead of saying "No problems found", and the error no longer repeats on every redraw
 - If the solution file can't be created or opened (for example a file named `Solutions` is in the way), a message says so instead of failing silently, with **Choose Another Folder** and **Try Again**

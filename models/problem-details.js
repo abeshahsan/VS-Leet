@@ -9,6 +9,7 @@ class ProblemDetails {
         titleSlug = "",
         content = "",
         difficulty = null,
+        isPaidOnly = false,
         status = null,
         likes = 0,
         dislikes = 0,
@@ -25,6 +26,7 @@ class ProblemDetails {
         this.titleSlug = titleSlug;
         this.content = content;
         this.difficulty = difficulty;
+        this.isPaidOnly = !!isPaidOnly; // a Premium problem (with or without access to it)
         this.status = status;
         this.likes = likes;
         this.dislikes = dislikes;
@@ -46,6 +48,7 @@ class ProblemDetails {
             titleSlug: q.titleSlug || "",
             content: q.content || "",
             difficulty: q.difficulty ?? null,
+            isPaidOnly: q.isPaidOnly ?? false,
             status: q.status ?? null,
             likes: q.likes ?? 0,
             dislikes: q.dislikes ?? 0,
@@ -83,6 +86,7 @@ class ProblemDetails {
             title: this.title,
             content: this.content,
             difficulty: this.difficulty,
+            isPaidOnly: this.isPaidOnly,
             acRate: this.acRate,
             likes: this.likes,
             status: this.status,
@@ -102,6 +106,7 @@ class ProblemDetails {
             title: this.title,
             content: this.content,
             difficulty: this.difficulty,
+            isPaidOnly: this.isPaidOnly,
             acRate: this.acRate,
             likes: this.likes,
             status: this.status,

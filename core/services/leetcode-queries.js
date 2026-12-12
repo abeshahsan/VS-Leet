@@ -87,6 +87,7 @@ export class ProblemDetailsQuery extends BaseLeetQuery {
 						title
 						content
 						difficulty
+						isPaidOnly
 						exampleTestcases
 						acRate
 						likes
