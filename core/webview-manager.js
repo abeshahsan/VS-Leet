@@ -1,13 +1,13 @@
 import * as vscode from "vscode";
 import { runLoginProcess } from "./login-manager.js";
 import { getWebviewHtml, setPanelIcon } from "./services/webview-template.js";
-import { openOrCreateSolutionFile } from "./services/solution-file.js";
+import { openOrCreateSolutionFile, ensureSolutionFile } from "./services/solution-file.js";
 import { runRemote, submitSolution } from "./services/leetcode-runner.js";
-import { openProblemFromSlug, sendProblemToPage, setPageLanguage } from "./services/problem-service.js";
+import { openProblemFromSlug, sendProblemToPage, setPageLanguage, getShownDetails, getProblemDetailsJson } from "./services/problem-service.js";
 import logger from "./logger.js";
 import { pickSolutionDirectory } from "./utils/directory-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
-import { setOpenProblem } from "./editor-actions.js";
+import { setOpenProblem, refreshOpenProblem } from "./editor-actions.js";
 
 let panel;
 let _provider; // Store provider reference for login refresh
@@ -109,6 +109,7 @@ async function offerSolutionFileFix(context, args, err) {
 	if (choice === "Choose Another Folder") {
 		try {
 			if (!(await pickSolutionDirectory(context))) return; // picker cancelled
+			refreshOpenProblem(context);
 		} catch (pickErr) {
 			// The picked folder can't be created either: say so, offer the same choices.
 			logger.error(`Failed to use the picked folder: ${pickErr.message}`);
@@ -118,6 +119,43 @@ async function offerSolutionFileFix(context, args, err) {
 	} else if (choice === "Try Again") {
 		await openSolutionFile(context, args);
 	}
+}
+
+// Before Run / Submit: the solution file must be on disk (see ensureSolutionFile). If it is gone,
+// the page is told why, and a message offers to create it again or to use another folder.
+function solutionFileReady(context, panelInstance, { slug, langSlug }, errorCommand) {
+	if (!slug || !langSlug || ensureSolutionFile(context, slug, langSlug)) return true;
+	const error = "The solution file is missing: it was deleted, moved or can't be written. Create it again, then run.";
+	panelInstance.webview.postMessage({ command: errorCommand, error });
+	offerMissingFileFix(context, panelInstance, { slug, langSlug }); // not awaited: waits for a click
+	return false;
+}
+
+async function offerMissingFileFix(context, panelInstance, { slug, langSlug }) {
+	const choice = await vscode.window.showErrorMessage(
+		`The solution file for "${slug}" is missing. It was deleted or moved, or its folder can't be used.`,
+		"Create It Again",
+		"Choose Another Folder"
+	);
+	if (!choice) return;
+	if (choice === "Choose Another Folder") {
+		try {
+			if (!(await pickSolutionDirectory(context))) return; // picker cancelled
+			refreshOpenProblem(context);
+		} catch (err) {
+			logger.error(`Failed to use the picked folder: ${err.message}`);
+			return offerSolutionFileFix(context, { slug, langSlug }, err);
+		}
+	}
+	// The starter code for the language, from the problem on the page (or LeetCode).
+	let code;
+	try {
+		const details = getShownDetails(panelInstance) || (await getProblemDetailsJson(context, slug));
+		code = details?.codeSnippets?.find((c) => c.langSlug === langSlug)?.code;
+	} catch (err) {
+		logger.error(`Failed to get the starter code: ${err.message}`);
+	}
+	await openSolutionFile(context, { slug, langSlug, code });
 }
 
 async function _handleWebviewMessage(message, panelInstance, context) {
@@ -152,12 +190,14 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 
 		case "run-remote": {
 			logger.info(`Received run-remote request : ${JSON.stringify(message)}`);
+			if (!solutionFileReady(context, panelInstance, message, "runError")) break;
 			runRemote(panelInstance, context, message);
 			break;
 		}
 
 		case "submit-code": {
 			logger.debug(`Received submit-code request : ${JSON.stringify(message)}`);
+			if (!solutionFileReady(context, panelInstance, message, "submitError")) break;
 			await submitSolution(panelInstance, context, message);
 			break;
 		}

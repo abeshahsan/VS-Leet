@@ -19,6 +19,11 @@ export async function getProblemDetailsJson(context, slug) {
 	return ProblemDetails.fromGraphQL(res).toJSON();
 }
 
+// The problem a panel shows, if it has loaded (e.g. for its starter code).
+export function getShownDetails(panel) {
+	return shown.get(panel)?.details || null;
+}
+
 // `lang`: the language picked on the page for this problem, if any; otherwise the setting's.
 function postProblem(context, panel, details, lang) {
 	// The tab shows the problem's name, in full (VS Code's own tab setting decides how long tabs get).

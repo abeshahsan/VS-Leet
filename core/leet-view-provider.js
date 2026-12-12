@@ -4,6 +4,7 @@ import logger from "./logger.js";
 import { getCookies } from "./utils/storage-manager.js";
 import { readProblemCache, writeProblemCache } from "./utils/problem-cache.js";
 import { getUsername } from "./auth-context.js";
+import { getSolutionDirectory, getDefaultDirectory } from "./utils/directory-manager.js";
 
 const PAGE_SIZE = 100; // LeetCode's cap per request
 const PARALLEL_PAGES = 8;
@@ -100,13 +101,9 @@ export class LeetViewProvider {
 	}
 
 	_getRootItems(loggedIn) {
-		const items = [];
-		if (loggedIn) {
-			items.push(this._createFiltersRoot(), this._createProblemsRoot());
-		} else {
-			items.push(this._createWelcomeItem());
-		}
-		return items;
+		const folder = getSolutionDirectory(this.context);
+		if (loggedIn && folder) return [this._createFiltersRoot(), this._createProblemsRoot()];
+		return this._createSetupItems(loggedIn, folder);
 	}
 
 	_createFiltersRoot() {
@@ -125,12 +122,41 @@ export class LeetViewProvider {
 		return problemsRoot;
 	}
 
-	_createWelcomeItem() {
-		const welcome = new vscode.TreeItem("Sign In", vscode.TreeItemCollapsibleState.None);
-		welcome.iconPath = new vscode.ThemeIcon("info");
-		welcome.description = "Sign in to LeetCode to view problems.";
-		welcome.command = { command: "vs-leet.signIn", title: "Sign In" };
-		return welcome;
+	// "Getting ready": one row per step, ticked when done. The list shows once both are done.
+	_createSetupItems(loggedIn, folder) {
+		const header = new vscode.TreeItem("Getting ready", vscode.TreeItemCollapsibleState.None);
+		header.description = `${Number(loggedIn) + Number(!!folder)} of 2 done`;
+		header.tooltip = "Two steps before the problem list";
+		header.iconPath = new vscode.ThemeIcon("rocket");
+
+		const signIn = this._createStepItem(
+			"Sign in to LeetCode",
+			loggedIn,
+			loggedIn ? `Signed in${getUsername() ? ` as ${getUsername()}` : ""}` : "Click to sign in",
+			{ command: "vs-leet.signIn", title: "Sign In" }
+		);
+		const chooseFolder = this._createStepItem(
+			"Choose a solutions folder",
+			!!folder,
+			folder || `Default: ${getDefaultDirectory()}`,
+			{ command: "vs-leet.changeSolutionDirectory", title: "Choose Solutions Folder" }
+		);
+		chooseFolder.tooltip = folder
+			? `Solutions are saved in ${folder}. Click to change.`
+			: "Each problem you open gets a solution file in this folder. Click to choose.";
+		return [header, signIn, chooseFolder];
+	}
+
+	_createStepItem(label, done, description, command) {
+		const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
+		item.iconPath = done
+			? new vscode.ThemeIcon("pass-filled", new vscode.ThemeColor("charts.green"))
+			: new vscode.ThemeIcon("circle-large-outline");
+		item.description = description;
+		item.tooltip = description;
+		// A done sign-in step has nothing to do on click; the folder step can always be changed.
+		if (!done || command.command !== "vs-leet.signIn") item.command = command;
+		return item;
 	}
 
 	_getFilterItems() {

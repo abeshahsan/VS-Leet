@@ -5,6 +5,11 @@ All notable changes to the VS-Leet extension will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- The Problems view starts with a **Getting ready** list: sign in, and choose a solutions folder (the default or your own). Each step gets a tick when done, and the problem list shows once both are done
+- No more folder popups at startup or every week; the folder is asked for only from the setup list, or when it can't be used
+- New command **VS-Leet: Change Solutions Folder**
+- Run and Submit check the solution file first. If it was deleted but is still open in the editor, it is saved back from the editor. If it is gone, the page says so and a message offers **Create It Again** (with the starter code) or **Choose Another Folder**
+- After the solutions folder changes, the Run / Submit buttons work on the open problem's files in the new folder
 - Sign-in opens the Microsoft Edge or Google Chrome already on your computer, so Chromium is no longer downloaded
 - If neither browser can be opened, you can sign in by pasting the LeetCode cookie from your own browser ("Copy as cURL" or the `LEETCODE_SESSION` value)
 - New command **VS-Leet: Sign In with Cookie** (also in the Problems view's Account menu) to choose that way directly, for example when the browser sign-in doesn't work for you

@@ -3,7 +3,6 @@ import { LeetViewProvider } from "./core/leet-view-provider.js";
 import { registerCommands } from "./core/commands.js";
 import { refreshSidebar } from "./core/auth-context.js";
 import { setProvider, setPanel, _attachWebviewHandlers } from "./core/webview-manager.js";
-import { initializeSolutionDirectory } from "./core/utils/directory-manager.js";
 import { WebviewSerializer } from "./core/webview-serializer.js";
 import { leetcodeOutputChannel } from "./output-logger.js";
 import { getCookies, moveDefaultLanguageToSetting } from "./core/utils/storage-manager.js";
@@ -51,10 +50,6 @@ export async function activate(context) {
 			leetcodeOutputChannel.appendLine(`Language setting move error: ${error.message}`);
 		});
 
-		// Initialize solution directory with weekly re-prompts (non-blocking)
-		initializeSolutionDirectory(context).catch((error) => {
-			leetcodeOutputChannel.appendLine(`Dir Init Error: ${error.message}`);
-		});
 	} catch (error) {
 		leetcodeOutputChannel.appendLine(`Critical Activation Error: ${error.stack}`);
 		vscode.window.showErrorMessage(`Failed to activate VS-Leet. Check Output channel.`);

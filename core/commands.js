@@ -2,7 +2,8 @@ import * as vscode from "vscode";
 import { openProblemFromExtension } from "./webview-manager.js";
 import { getUsername, refreshSidebar, signIn, signInWithCookie, signOut } from "./auth-context.js";
 import { leetcodeOutputChannel } from "../output-logger.js";
-import { changeSolutionDirectory } from "./utils/directory-manager.js";
+import { chooseSolutionDirectory } from "./utils/directory-manager.js";
+import { refreshOpenProblem } from "./editor-actions.js";
 import { clearStorage } from "./utils/storage-manager.js";
 
 export function registerCommands(context, provider) {
@@ -74,9 +75,10 @@ export function registerCommands(context, provider) {
 			vscode.commands.executeCommand("workbench.action.openSettings", `@ext:${context.extension.id}`);
 		}),
 		vscode.commands.registerCommand("vs-leet.changeSolutionDirectory", async () => {
-			const newPath = await changeSolutionDirectory(context);
+			const newPath = await chooseSolutionDirectory(context);
 			if (newPath) {
-				vscode.window.showInformationMessage(`Solutions directory updated to: ${newPath}`);
+				provider.update();
+				refreshOpenProblem(context);
 			}
 		}),
 		vscode.commands.registerCommand("vs-leet.clearStorage", async () => {

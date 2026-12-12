@@ -67,6 +67,11 @@
 				"category": "VS-Leet"
 			},
 			{
+				"command": "vs-leet.changeSolutionDirectory",
+				"title": "Change Solutions Folder",
+				"category": "VS-Leet"
+			},
+			{
 				"command": "vs-leet.signInWithCookie",
 				"title": "Sign In with Cookie",
 				"category": "VS-Leet"
@@ -263,13 +268,6 @@
 				}
 			]
 		},
-		"viewsWelcome": [
-			{
-				"view": "vs-leet.problemsView",
-				"contents": "Welcome to VS-Leet! Please wait while we set things up for you...",
-				"when": "view != vs-leet.problemsView"
-			}
-		],
 		"customEditors": [],
 		"colors": [
 			{

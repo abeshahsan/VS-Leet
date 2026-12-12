@@ -40,3 +40,28 @@ export async function openOrCreateSolutionFile(context, { slug, langSlug, code }
 		preview: true,
 	});
 }
+
+// Before Run / Submit: makes sure the solution file is on disk. Returns its path, or null if it
+// is gone. A file deleted on disk but still open in the editor is written back from the editor,
+// without asking, so no work is lost.
+export function ensureSolutionFile(context, slug, langSlug) {
+	const ext = langToExtentionMap[langSlug] || "txt";
+	const filePath = path.join(getActiveSolutionDirectory(context), `${slug}.${ext}`);
+	if (fs.existsSync(filePath)) return filePath;
+
+	const same = (a, b) => (process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b);
+	// Only a file open in a tab counts: VS Code keeps closed files in memory for a while too.
+	const inTab = vscode.window.tabGroups.all.some((g) =>
+		g.tabs.some((t) => t.input instanceof vscode.TabInputText && same(t.input.uri.fsPath, filePath))
+	);
+	const open = inTab && vscode.workspace.textDocuments.find((d) => d.uri.scheme === "file" && same(d.uri.fsPath, filePath));
+	if (!open) return null;
+	try {
+		fs.mkdirSync(path.dirname(filePath), { recursive: true });
+		fs.writeFileSync(filePath, open.getText(), "utf8");
+		return filePath;
+	} catch {
+		return null; // can't write there: the caller offers another folder
+	}
+}
+

@@ -8,10 +8,17 @@ import { getActiveSolutionDirectory } from "./utils/directory-manager.js";
 import { slugToExtMap } from "./services/leetcode-runner.js";
 
 let solutionPaths = [];
+let openSlug = null;
+
+// After the solutions folder changes: the buttons follow the open problem's files to the new folder.
+export function refreshOpenProblem(context) {
+	if (openSlug) setOpenProblem(context, openSlug);
+}
 
 // Shows the buttons on the open problem's solution files (any language), via the
 // `vsLeet.solutionPaths` context key used in package.json. Call with null when the page closes.
 export function setOpenProblem(context, slug) {
+	openSlug = slug;
 	const dir = slug ? getActiveSolutionDirectory(context) : null;
 	const exts = [...new Set(Object.values(slugToExtMap))];
 	// Uri.file(...).fsPath gives the same spelling as the editor's `resourcePath` (drive letter case).
