@@ -31,20 +31,12 @@ export async function openOrCreateSolutionFile(context, { slug, langSlug, code }
 	}
 
 	const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(filePath));
-	const openedEditor = await vscode.window.showTextDocument(doc, {
+	// As a preview tab (italic title, like a single click in the Explorer): the next solution
+	// opened replaces it, unless you have typed in it or double-clicked its tab, which keeps it.
+	// So browsing problems doesn't pile up tabs, and no other editor is ever closed.
+	// (With VS Code's workbench.editor.enablePreview off, it opens as a normal tab.)
+	await vscode.window.showTextDocument(doc, {
 		viewColumn: vscode.ViewColumn.Two,
-		preview: false,
+		preview: true,
 	});
-
-	// Close other visible editors to keep the solution focused
-	for (const editor of vscode.window.visibleTextEditors) {
-		if (editor.document.uri.toString() !== openedEditor.document.uri.toString()) {
-			try {
-				await vscode.window.showTextDocument(editor.document, { preview: false });
-				await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
-			} catch {
-				// ignore
-			}
-		}
-	}
 }

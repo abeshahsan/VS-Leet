@@ -25,6 +25,7 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The **Default Language** setting (`vs-leet.defaultLanguage`) now works: every problem opens in it. Picking another language on a problem page changes that problem only (it used to change the language of every later problem). A language picked that way in an earlier version becomes the setting once, unless you set it already
 - The extension page icon is the coloured logo (blue and orange brackets, green dot); it was a black and orange version
 - If a problem fails to download, the problem page shows the error with a **Try again** button, also when another problem was on the page before (it used to keep showing that one)
+- The solution file opens as a preview tab (italic title): the next problem's file replaces it, unless you typed in it or double-clicked its tab, so earlier solutions no longer pile up as tabs. VS-Leet no longer closes your other open editors
 
 ### Fixed
 - The problem list showed only 100 problems: LeetCode now returns at most 100 per request, so the list loads in pages, with progress in the "Loading problems..." row
