@@ -1,6 +1,12 @@
 import path from "path";
 import * as vscode from "vscode";
 
+// The problem page tab's icon: the colour logo (made by scripts/build-icons.js).
+// Set on new and restored panels alike, so a restored tab always has the current icon.
+export function setPanelIcon(panel, extensionPath) {
+	panel.iconPath = vscode.Uri.file(path.join(extensionPath, "resources", "vs-leet-tab.svg"));
+}
+
 export function getWebviewHtml(webview, extensionPath, initialState) {
 	if (!extensionPath) {
 		throw new Error("extensionPath is undefined in getWebviewHtml");

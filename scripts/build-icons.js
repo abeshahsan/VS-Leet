@@ -2,6 +2,8 @@
 //   resources/vs-leet-logo.svg        activity bar icon: one colour (VS Code tints it), viewBox fitted to the drawing
 //   resources/vs-leet-logo-color.svg  Marketplace / extension page icon: in colour, a little margin
 //   resources/vs-leet-logo-color.png  the same, rendered at 256 px ("icon" in package.json)
+//   resources/vs-leet-tab.svg         problem page tab icon: in colour, like the file icons on the
+//                                     tabs beside it; viewBox fitted like the activity bar icon
 // Change the logo here, never in the generated files. Runs before packaging (vscode:prepublish).
 const fs = require("fs");
 const path = require("path");
@@ -48,8 +50,18 @@ const color = svg({
 	note: "Marketplace / extension page icon, rendered to vs-leet-logo-color.png.",
 });
 
+const tab = svg({
+	viewBox: "21 20.5 84 84", // as the activity bar icon, so it fills the 16 px slot
+	size: 16,
+	left: COLORS.left,
+	right: COLORS.right,
+	dot: COLORS.dot,
+	note: "Problem page tab icon.",
+});
+
 fs.writeFileSync(path.join(resources, "vs-leet-logo.svg"), mono);
 fs.writeFileSync(path.join(resources, "vs-leet-logo-color.svg"), color);
+fs.writeFileSync(path.join(resources, "vs-leet-tab.svg"), tab);
 
 sharp(Buffer.from(color), { density: 300 })
 	.resize(256, 256)

@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { getWebviewHtml } from "./services/webview-template.js";
+import { getWebviewHtml, setPanelIcon } from "./services/webview-template.js";
 import { openProblemFromSlug } from "./services/problem-service.js";
 import { setLastProblemSlug, getLastProblemSlug } from "./utils/storage-manager.js";
 import logger from "./logger.js";
@@ -23,6 +23,8 @@ export class WebviewSerializer {
 			if (this._setPanelCallback) {
 				this._setPanelCallback(webviewPanel);
 			}
+
+			setPanelIcon(webviewPanel, this._context.extensionPath);
 
 			// Restore webview HTML first
 			webviewPanel.webview.html = getWebviewHtml(

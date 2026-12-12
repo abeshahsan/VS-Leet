@@ -8,6 +8,9 @@ import { sessionSignal } from "../utils/session.js";
 // Kept so the problem can be sent again when the page reloads (see sendProblemToPage).
 const shown = new WeakMap();
 
+// The tab title before a problem is shown, and while the page shows an error.
+const PAGE_TITLE = "VS-Leet";
+
 export async function getProblemDetailsJson(context, slug) {
 	const cookies = getCookies(context);
 	const res = await new ProblemDetailsQuery({ cookies }).run(slug);
@@ -18,6 +21,8 @@ export async function getProblemDetailsJson(context, slug) {
 
 // `lang`: the language picked on the page for this problem, if any; otherwise the setting's.
 function postProblem(context, panel, details, lang) {
+	// The tab shows the problem's name, in full (VS Code's own tab setting decides how long tabs get).
+	panel.title = details.title || PAGE_TITLE;
 	panel.webview.postMessage({ command: "problemDetails", data: details, defaultLanguage: lang || getDefaultLanguage() });
 }
 
@@ -41,7 +46,10 @@ export async function openProblemFromSlug(context, slug, panel, { reveal = true 
 	} catch (err) {
 		// The page shows the error for this problem (the one selected in the sidebar), with
 		// Try again; remember the slug so Try again or a reload fetches it.
-		if (panel) shown.set(panel, { slug });
+		if (panel) {
+			shown.set(panel, { slug });
+			panel.title = PAGE_TITLE; // the page shows the error now, not the last problem
+		}
 		// Signed out while loading: the panel closes with the sign-out, nothing to report.
 		if (signal.aborted) throw err;
 		vscode.window.showErrorMessage(`Failed to fetch problem: ${err.message || err}`);

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { runLoginProcess } from "./login-manager.js";
-import { getWebviewHtml } from "./services/webview-template.js";
+import { getWebviewHtml, setPanelIcon } from "./services/webview-template.js";
 import { openOrCreateSolutionFile } from "./services/solution-file.js";
 import { runRemote, submitSolution } from "./services/leetcode-runner.js";
 import { openProblemFromSlug, sendProblemToPage, setPageLanguage } from "./services/problem-service.js";
@@ -59,8 +59,9 @@ function _createPanel(context, savedState) {
 		}
 	);
 
+	setPanelIcon(newPanel, context.extensionPath);
 	newPanel.webview.html = getWebviewHtml(newPanel.webview, context.extensionPath, savedState);
-	
+
 	// Override getState for proper serialization
 	const originalGetState = newPanel.webview.getState;
 	newPanel.webview.getState = () => {
