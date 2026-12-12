@@ -2,7 +2,6 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import * as vscode from "vscode";
-import { chromium } from "playwright-core";
 import { leetcodeOutputChannel } from "../output-logger.js";
 import logger from "./logger.js";
 import { setCookies, setCsrfToken } from "./utils/storage-manager.js";
@@ -88,6 +87,8 @@ async function login() {
 // ===== Sign-in through the user's installed browser =====
 
 async function launchInstalledBrowser() {
+	// Loaded here, not at start-up: it takes ~200 ms and ~30 MB, and only sign-in needs it.
+	const { chromium } = await import("playwright-core");
 	for (const { channel, name } of BROWSERS) {
 		// Throwaway profile: the user's own browser data is never touched.
 		const profile = fs.mkdtempSync(path.join(os.tmpdir(), `vs-leet-${channel}-`));
