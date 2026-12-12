@@ -19,6 +19,7 @@ web/node_modules/**
 web/.parcel-cache/**
 web/src/**
 web/*.config.*
+web/.postcssrc.json
 web/package*.json
 web/.gitignore
 scripts/**
