@@ -12,6 +12,7 @@ export function registerCommands(context, provider) {
 		vscode.commands.registerCommand("vs-leet.openProblem", async (slug) => {
 			if (slug) await openProblemFromExtension(context, slug);
 		}),
+		vscode.commands.registerCommand("vs-leet.checkConnection", () => refreshSidebar(context, provider)), // the "You are offline" row
 		vscode.commands.registerCommand("vs-leet.refresh", async () => {
 			vscode.window.showInformationMessage("Refreshing problems...");
 			forgetProblemDetails(); // problems opened again are fetched fresh too

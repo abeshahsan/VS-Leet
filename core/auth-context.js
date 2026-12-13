@@ -10,6 +10,10 @@ import { forgetProblemDetails } from "./services/problem-service.js";
 // LeetCode username of the signed-in user, for "Open Profile on LeetCode".
 let currentUsername = null;
 
+// While LeetCode can't be reached, the sign-in check runs again every minute.
+const OFFLINE_RETRY_MS = 60000;
+let offlineTimer = null;
+
 export function getUsername() {
 	return currentUsername;
 }
@@ -19,29 +23,39 @@ export function getUsername() {
 export async function refreshSidebar(context, provider, { signedInAs } = {}) {
 	const stored_cookies = getCookies(context);
 	let loggedIn = false;
+	let offline = false;
 	currentUsername = null;
+	clearTimeout(offlineTimer);
+	offlineTimer = null;
 
 	if (stored_cookies) {
-		let username = signedInAs;
-		if (username === undefined) {
-			logger.info("Stored cookies found. Validating...");
-			username = await validateCookie(stored_cookies);
-			logger.info(`Stored Cookie validation result: ${username !== null}`);
+		let check = { username: signedInAs };
+		if (signedInAs === undefined) {
+			check = await validateCookie(stored_cookies);
+			logger.info(`Sign-in check: ${check.expired ? "expired" : check.offline ? `LeetCode can't be reached (${check.offline})` : "signed in"}`);
 		}
-		if (username === null) {
+		if (check.expired) {
+			// Only when LeetCode itself says the login is no longer valid
 			await setCookies(context, null);
 			await setCsrfToken(context, null);
 		} else {
+			// Signed in, or offline: the login is kept, it can't be checked now
 			loggedIn = true;
-			currentUsername = username;
+			currentUsername = check.username ?? null;
+			offline = !!check.offline;
 		}
 	}
+
+	provider.setOffline(offline);
+	if (offline) offlineTimer = setTimeout(() => refreshSidebar(context, provider), OFFLINE_RETRY_MS);
 
 	// Update context for button visibility
 	await vscode.commands.executeCommand("setContext", "vs-leet.loggedIn", loggedIn);
 
 	// The same user's list (shown or loading) stays as it is: no reload, no redraw.
 	// At start-up the sidebar has already shown the saved list and started its update.
+	// Offline: whatever list is shown stays; reloading would only fail again (with a popup each minute).
+	if (offline) return;
 	if (loggedIn && provider.keepsListFor(currentUsername)) return;
 	provider.cleanup(); // also drops a list load in progress
 }
@@ -81,26 +95,29 @@ export async function signOut(context, provider) {
 	await refreshSidebar(context, provider);
 }
 
-// Returns the username ("" if LeetCode omits it) when signed in, otherwise null.
+// { username } ("" if LeetCode omits it) when signed in; { expired: true } only when LeetCode answers
+// that the login is not valid; { offline: reason } when there is no answer to go by (no network,
+// LeetCode down, an error page), so the login is kept.
 export async function validateCookie(cookies) {
+	let res;
 	try {
-		const res = await fetch("https://leetcode.com/graphql", {
+		res = await fetch("https://leetcode.com/graphql", {
 			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				Cookie: cookies,
-			},
-			body: JSON.stringify({
-				query: `query { userStatus { isSignedIn username } }`,
-			}),
+			headers: { "Content-Type": "application/json", Cookie: cookies },
+			body: JSON.stringify({ query: `query { userStatus { isSignedIn username } }` }),
+			signal: AbortSignal.timeout(15000),
 		});
-
-		if (!res.ok) return null;
-
-		const data = await res.json();
-		const status = data?.data?.userStatus;
-		return status?.isSignedIn === true ? status.username || "" : null;
 	} catch (e) {
-		return null;
+		return { offline: e.cause?.code || e.name || "network error" };
 	}
+	if (!res.ok) return { offline: `HTTP ${res.status}` };
+	let status;
+	try {
+		status = (await res.json())?.data?.userStatus;
+	} catch {
+		return { offline: "not a LeetCode answer" };
+	}
+	if (status?.isSignedIn === true) return { username: status.username || "" };
+	if (status?.isSignedIn === false) return { expired: true };
+	return { offline: "not a LeetCode answer" };
 }

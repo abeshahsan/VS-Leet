@@ -9,6 +9,7 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - No more folder popups at startup or every week; the folder is asked for only from the setup list, or when it can't be used
 - New command **VS-Leet: Change Solutions Folder**
 - Your LeetCode sign-in is now kept in VS Code's secret storage, which the system keychain encrypts (Windows Credential Manager, macOS Keychain, Linux Secret Service), instead of a plain settings file. A sign-in saved by an earlier version is moved there at the next start
+- Starting VS Code offline no longer signs you out. The sign-in is removed only when LeetCode says it has expired; while LeetCode can't be reached, a yellow "You are offline" row shows at the top of the Problems view (click it to check again), the list stays, and VS-Leet checks again every minute
 - Run and Submit check the solution file first. If it was deleted but is still open in the editor, it is saved back from the editor. If it is gone, the page says so and a message offers **Create It Again** (with the starter code) or **Choose Another Folder**
 - After the solutions folder changes, the Run / Submit buttons work on the open problem's files in the new folder
 - Sign-in opens the Microsoft Edge, Google Chrome or Brave already on your computer, in a fresh profile of its own (your own browser data is not used, and Edge does not sign that profile in to your Microsoft account). Chromium is no longer downloaded, and VS-Leet no longer ships Playwright: the download is about 0.1 MB instead of 3.5 MB

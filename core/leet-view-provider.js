@@ -14,6 +14,9 @@ const parallelPages = () => {
 	const n = Math.floor(vscode.workspace.getConfiguration("vs-leet").get("listParallelRequests", 24));
 	return n >= 1 ? Math.min(n, 50) : 24;
 };
+// The offline row: its text colour comes from a file decoration on this made-up address.
+const OFFLINE_URI = vscode.Uri.parse("vs-leet-status:/offline");
+const WARNING_COLOR = new vscode.ThemeColor("list.warningForeground");
 const RETRIES_429 = 3; // a page LeetCode refuses with 429 (too many requests) is tried again after a pause
 const STATUS_EVERY_MS = 250; // "Loading 41%" on the Problems row changes at most this often
 
@@ -59,6 +62,9 @@ export class LeetViewProvider {
 	setTreeView(treeView) {
 		this._treeView = treeView;
 		this.context.subscriptions.push(
+			vscode.window.registerFileDecorationProvider({
+				provideFileDecoration: (uri) => (uri.toString() === OFFLINE_URI.toString() ? { color: WARNING_COLOR } : undefined),
+			}),
 			treeView.onDidChangeVisibility((e) => {
 				if (e.visible && this._updateDue) this._updateInBackground();
 			}),
@@ -124,6 +130,18 @@ export class LeetViewProvider {
 			return;
 		}
 		this._loadProblems(cookies);
+	}
+
+	// LeetCode can't be reached (no network, or LeetCode down): a yellow "You are offline" row at the top.
+	// Back online: the line goes and the list is updated (it couldn't be while offline); a list cut
+	// short or failed is loaded again with "Updating…".
+	setOffline(offline) {
+		if (!this._treeView || !!this._offline === offline) return;
+		this._offline = offline;
+		this._onDidChangeTreeData.fire(); // adds or removes the offline row
+		if (offline || !this._problems.length) return; // no list: the sign-in check reloads it
+		if (this._partial || this._loadFailed) this.refreshList();
+		else this._updateInBackground();
 	}
 
 	// After the sign-in check: true when the list shown (or loading) can stay, i.e. it is
@@ -197,8 +215,23 @@ export class LeetViewProvider {
 
 	_getRootItems(loggedIn) {
 		const folder = getSolutionDirectory(this.context);
-		if (loggedIn && folder) return [this._createFiltersRoot(), this._createProblemsRoot()];
-		return this._createSetupItems(loggedIn, folder);
+		const offline = this._offline ? this._createOfflineRows() : [];
+		if (loggedIn && folder) return [...offline, this._createFiltersRoot(), this._createProblemsRoot()];
+		return [...offline, ...this._createSetupItems(loggedIn, folder)];
+	}
+
+	// "You are offline" in the theme's warning colour (the colour comes from a file decoration,
+	// the way Git colours changed files), then an empty row as a gap. Click: check again now.
+	_createOfflineRows() {
+		const row = new vscode.TreeItem("You are offline", vscode.TreeItemCollapsibleState.None);
+		row.id = "vs-leet-offline";
+		row.resourceUri = OFFLINE_URI;
+		row.iconPath = new vscode.ThemeIcon("warning", WARNING_COLOR);
+		row.tooltip = "LeetCode can't be reached. Your sign-in is kept and the saved list stays; VS-Leet checks again every minute. Click to check now.";
+		row.command = { command: "vs-leet.checkConnection", title: "Check Again" };
+		const gap = new vscode.TreeItem("", vscode.TreeItemCollapsibleState.None);
+		gap.id = "vs-leet-offline-gap";
+		return [row, gap];
 	}
 
 	_createFiltersRoot() {
