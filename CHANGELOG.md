@@ -8,10 +8,11 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The Problems view starts with a **Getting ready** list: sign in, and choose a solutions folder (the default or your own). Each step gets a tick when done, and the problem list shows once both are done
 - No more folder popups at startup or every week; the folder is asked for only from the setup list, or when it can't be used
 - New command **VS-Leet: Change Solutions Folder**
+- Your LeetCode sign-in is now kept in VS Code's secret storage, which the system keychain encrypts (Windows Credential Manager, macOS Keychain, Linux Secret Service), instead of a plain settings file. A sign-in saved by an earlier version is moved there at the next start
 - Run and Submit check the solution file first. If it was deleted but is still open in the editor, it is saved back from the editor. If it is gone, the page says so and a message offers **Create It Again** (with the starter code) or **Choose Another Folder**
 - After the solutions folder changes, the Run / Submit buttons work on the open problem's files in the new folder
-- Sign-in opens the Microsoft Edge or Google Chrome already on your computer, so Chromium is no longer downloaded
-- If neither browser can be opened, you can sign in by pasting the LeetCode cookie from your own browser ("Copy as cURL" or the `LEETCODE_SESSION` value)
+- Sign-in opens the Microsoft Edge, Google Chrome or Brave already on your computer, in a fresh profile of its own (your own browser data is not used, and Edge does not sign that profile in to your Microsoft account). Chromium is no longer downloaded, and VS-Leet no longer ships Playwright: the download is about 0.1 MB instead of 3.5 MB
+- If none of these browsers can be opened, you can sign in by pasting the LeetCode cookie from your own browser ("Copy as cURL" or the `LEETCODE_SESSION` value)
 - New command **VS-Leet: Sign In with Cookie** (also in the Problems view's Account menu) to choose that way directly, for example when the browser sign-in doesn't work for you
 - The Problems view's title bar has an **Account** menu (Open Profile on LeetCode and Sign Out when signed in; Sign In and Sign In with Cookie when signed out) and a **Settings** gear, which opens VS Code's Settings filtered to VS-Leet
 - **Refresh Problems** button on the Problems row (shown on hover)
@@ -24,7 +25,9 @@ All notable changes to the VS-Leet extension will be documented in this file.
 - The problem page has an **Open Solution** button, to bring the solution file back after closing it
 - Run and Submit sit next to each other in the editor title bar, before VS Code's Run or Debug button
 - Activity bar icon: thicker lines, filling the space like VS Code's own icons
-- The problem list is saved between sessions: on start the saved list shows at once and is updated in the background ("Updating…" on the Problems row). Sign Out and Clear Storage delete it
+- The problem list is saved between sessions: on start the saved list shows at once and is updated quietly in the background. **Refresh Problems** keeps the list on screen and shows "Updating…" on the Problems row until the new one is in. Sign Out and Clear Storage delete it
+- While VS Code stays open, the problem list is also updated every hour (setting `vs-leet.listUpdateHours`, 0 turns it off); if the sidebar is hidden then, the update waits until you open it
+- The problem list loads faster: when a list is shown already, all its pages are asked for at once. New setting `vs-leet.listParallelRequests` (default 24) for how many requests run at the same time
 - Signing out cancels every LeetCode request in progress: loading the list, opening a problem, Run and Submit
 - "Add Tag Filter" is now **Filter by Tags**, with a tag icon
 - The **Default Language** setting (`vs-leet.defaultLanguage`) now works: every problem opens in it. Picking another language on a problem page changes that problem only (it used to change the language of every later problem). A language picked that way in an earlier version becomes the setting once, unless you set it already
