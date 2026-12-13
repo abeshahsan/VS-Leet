@@ -1,11 +1,11 @@
 import * as vscode from "vscode";
-import { LeetViewProvider } from "./core/leet-view-provider.js";
+import { LeetViewProvider, VIEW_ID } from "./core/leet-view-provider.js";
 import { registerCommands } from "./core/commands.js";
 import { refreshSidebar } from "./core/auth-context.js";
 import { setProvider, setPanel, _attachWebviewHandlers } from "./core/webview-manager.js";
 import { WebviewSerializer } from "./core/webview-serializer.js";
 import { leetcodeOutputChannel } from "./output-logger.js";
-import { getCookies, moveDefaultLanguageToSetting } from "./core/utils/storage-manager.js";
+import { getCookies, loadAuth, moveDefaultLanguageToSetting } from "./core/utils/storage-manager.js";
 import { registerEditorActions } from "./core/editor-actions.js";
 import { registerResultPanel } from "./core/services/result-panel.js";
 
@@ -16,6 +16,8 @@ export async function activate(context) {
 
 		// 1. Initialize Context Keys (Crucial for UI 'when' clauses)
 		// Set a default state so buttons don't flicker or stay hidden
+		// The login lives in the system keychain; read it first (a few ms), everything below may use it.
+		await loadAuth(context);
 		const cookies = getCookies(context);
 		vscode.commands.executeCommand('setContext', 'vs-leet.loggedIn', !!cookies);
 
@@ -23,7 +25,10 @@ export async function activate(context) {
 		// CRITICAL: Register the tree data provider FIRST before any async operations
 		// This ensures the sidebar view is available immediately when the extension activates
 		const provider = new LeetViewProvider(context);
-		context.subscriptions.push(vscode.window.registerTreeDataProvider("vs-leet.problemsView", provider));
+		// A tree view (not only a provider): the hourly list update waits while the sidebar is hidden
+		const treeView = vscode.window.createTreeView(VIEW_ID, { treeDataProvider: provider });
+		provider.setTreeView(treeView);
+		context.subscriptions.push(treeView);
 
 		// 3. Store reference & Register Serializer
 		// Store provider reference for webview login
