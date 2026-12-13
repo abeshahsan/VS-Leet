@@ -1,8 +1,5 @@
 import path from "path";
 import * as fs from "fs";
-import fetch from "node-fetch";
-import { ProblemDetailsQuery } from "./leetcode-queries.js";
-import ProblemDetails from "../../models/problem-details.js";
 import logger from "../logger.js";
 import { readJsonOrText } from "../utils/http.js";
 import { stripEditorSupport } from "../utils/editor-support.js";
@@ -97,7 +94,6 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 
 		const url = `https://leetcode.com/problems/${slug}/interpret_solution/`;
 		logger.debug(`[run-remote] POST ${url}`);
-		logger.debug(`[run-remote] Payload: ${JSON.stringify(payload, null, 2)}`);
 
 		let interpretId;
 
@@ -109,8 +105,10 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 			} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`, signal);
 			interpretId = postObj?.interpret_id || postObj?.interpretation_id;
 			logger.debug(`[run-remote] POST status: ${postStatus}`);
-			// logger.debug(`[run-remote] POST response: ${postText}`);
+			if (!interpretId) logger.debug(`[run-remote] POST response: ${postText.slice(0, 500)}`);
+			if (postStatus === 429) throw new Error(TOO_MANY);
 		} catch (postErr) {
+			if (postErr.message === TOO_MANY) throw postErr;
 			logger.debug(`[run-remote] POST error: ${postErr.message}`);
 			throw new Error(`Failed to submit code for remote run: ${postErr.message}`);
 		}
@@ -137,11 +135,7 @@ export async function runRemote(panel, context, { slug, id, langSlug, input, par
 			signal
 		);
 
-		if (final) {
-			logger.debug(`[run-remote] Final response JSON: ${JSON.stringify(final, null, 2)}`);
-		} else {
-			logger.debug(`[run-remote] No final response - timeout occurred`);
-		}
+		if (!final) logger.debug(`[run-remote] No final response - timeout occurred`);
 
 		showResult(filePath, "Run", runBody(final || { error: "Timeout" }, input, params));
 		panel?.webview.postMessage({ command: "runResponse", data: final || { error: "Timeout" } });
@@ -175,7 +169,6 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 
 		const url = `https://leetcode.com/problems/${slug}/submit/`;
 		logger.debug(`[submit-code] POST ${url}`);
-		logger.debug(`[submit-code] Payload: ${JSON.stringify(payload, null, 2)}`);
 
 		const {
 			obj: postObj,
@@ -183,11 +176,11 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 			status: postStatus,
 		} = await _postJson(url, payload, cookieStr, csrftoken, `https://leetcode.com/problems/${slug}/`, signal);
 		logger.debug(`[submit-code] POST status: ${postStatus}`);
-		logger.debug(`[submit-code] POST response: ${postText}`);
+		if (postStatus === 429) throw new Error(TOO_MANY);
 
 		const submissionId = postObj?.submission_id;
 		if (!submissionId) {
-			logger.debug(`[submit-code] No submission_id returned`);
+			logger.debug(`[submit-code] No submission_id returned: ${postText.slice(0, 500)}`);
 			showResult(filePath, "Submit", submitBody({ error: "No submission_id returned" }));
 			panel?.webview.postMessage({ command: "submitError", error: "No submission_id returned" });
 			return;
@@ -209,25 +202,15 @@ export async function submitSolution(panel, context, { slug, id, langSlug, param
 			signal
 		);
 
-		logger.debug(`[submit-code] Final result: ${JSON.stringify(final, null, 2)}`);
+		if (!final) logger.debug(`[submit-code] No final result - timeout occurred`);
 		showResult(filePath, "Submit", submitBody(final || { error: "Timeout" }, params));
 		panel?.webview.postMessage({ command: "submitResponse", data: final || { error: "Timeout" } });
+		return final;
 	} catch (err) {
 		logger.debug(`[submit-code] Error: ${err.message}`);
 		const error = signal.aborted ? CANCELLED_MESSAGE : String(err);
 		showResult(filePath, "Submit", submitBody({ error }));
 		panel?.webview.postMessage({ command: "submitError", error });
-	}
-}
-
-async function _getQuestionIdSafe(cookieStr, slug) {
-	try {
-		const raw = await new ProblemDetailsQuery({ cookies: cookieStr }).run(slug);
-		const details = ProblemDetails.fromGraphQL(raw);
-		return details?.questionId || null;
-	} catch (e) {
-		logger.error(`[helper] Failed to get question details: ${e.message}`);
-		return null;
 	}
 }
 
@@ -245,15 +228,24 @@ async function _postJson(url, payload, cookieStr, csrftoken, referer, signal) {
 		body: JSON.stringify(payload),
 	});
 
-	logger.info(res.statusText);
-
 	const { obj, text } = await readJsonOrText(res);
 	return { obj, text, status: res.status };
 }
 
+// LeetCode has a result ready ~2.7–2.9 s after the code is sent (measured 2026-12-13, Two Sum,
+// C++), so the first check waits 2.5 s and the next ones 0.5 s. A 429 (too many requests)
+// waits 2 s and goes on. Gives up after 60 s, as before.
+const FIRST_CHECK_MS = 2500;
+const CHECK_EVERY_MS = 500;
+const WAIT_AFTER_429_MS = 2000;
+const CHECK_LIMIT_MS = 60000;
+
 async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFinal, signal) {
-	for (let attempt = 1; attempt <= 60; attempt++) {
-		await new Promise((r) => setTimeout(r, 1000));
+	const start = Date.now();
+	let wait = FIRST_CHECK_MS;
+	for (let attempt = 1; Date.now() - start < CHECK_LIMIT_MS; attempt++) {
+		await new Promise((r) => setTimeout(r, wait));
+		wait = CHECK_EVERY_MS;
 		if (signal?.aborted) throw new Error(CANCELLED_MESSAGE);
 		const checkRes = await fetch(checkUrl, {
 			method: "GET",
@@ -267,9 +259,12 @@ async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFin
 			},
 		});
 
-		const { obj: checkObj, text: checkText } = await readJsonOrText(checkRes);
-		logger.debug(`[${prefix}] Attempt ${attempt} status: ${checkRes.status}`);
-		logger.debug(`[${prefix}] Attempt ${attempt} response: ${checkText}`);
+		const { obj: checkObj } = await readJsonOrText(checkRes);
+		logger.debug(`[${prefix}] Check ${attempt} at ${Date.now() - start} ms: ${checkRes.status} ${checkObj?.state || ""}`);
+		if (checkRes.status === 429) {
+			wait = WAIT_AFTER_429_MS;
+			continue;
+		}
 
 		if (isFinal(checkObj)) {
 			return checkObj;
@@ -277,6 +272,9 @@ async function _pollCheck(checkUrl, cookieStr, csrftoken, prefix, referer, isFin
 	}
 	return null;
 }
+
+// A Run or Submit LeetCode refused because the last one was too recent (HTTP 429).
+const TOO_MANY = "LeetCode asks you to wait a moment before the next Run or Submit. Try again in a few seconds.";
 
 export const slugToExtMap = {
 	cpp: "cpp",
