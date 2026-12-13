@@ -11,12 +11,39 @@ const shown = new WeakMap();
 // The tab title before a problem is shown, and while the page shows an error.
 const PAGE_TITLE = "VS-Leet";
 
+// Problems opened this session, so opening one again doesn't ask LeetCode (250–450 ms each time).
+// The last 30 (each 10–30 kB); text and starter code don't change. A Submit updates the
+// Solved mark (markProblemStatus); Refresh and sign-out empty it (forgetProblemDetails).
+const DETAILS_KEPT = 30;
+const detailsKept = new Map(); // slug → details, oldest first
+
+export function forgetProblemDetails() {
+	detailsKept.clear();
+}
+
+// A Submit's verdict ("ac" or "notac") on a kept problem; an earlier Solved stays.
+export function markProblemStatus(slug, status) {
+	const details = detailsKept.get(slug);
+	if (!details || details.status === "ac") return;
+	details.status = status;
+	if (details.question) details.question.status = status;
+}
+
 export async function getProblemDetailsJson(context, slug) {
+	const kept = detailsKept.get(slug);
+	if (kept) {
+		detailsKept.delete(slug); // now the newest
+		detailsKept.set(slug, kept);
+		return kept;
+	}
 	const cookies = getCookies(context);
 	const res = await new ProblemDetailsQuery({ cookies }).run(slug);
 	// LeetCode answers a slug it doesn't know with `question: null`, not an error.
 	if (!res?.question) throw new Error(`Problem not found (${slug})`);
-	return ProblemDetails.fromGraphQL(res).toJSON();
+	const details = ProblemDetails.fromGraphQL(res).toJSON();
+	detailsKept.set(slug, details);
+	if (detailsKept.size > DETAILS_KEPT) detailsKept.delete(detailsKept.keys().next().value);
+	return details;
 }
 
 // The problem a panel shows, if it has loaded (e.g. for its starter code).

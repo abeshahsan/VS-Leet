@@ -5,6 +5,7 @@ import { leetcodeOutputChannel } from "../output-logger.js";
 import { chooseSolutionDirectory } from "./utils/directory-manager.js";
 import { refreshOpenProblem } from "./editor-actions.js";
 import { clearStorage } from "./utils/storage-manager.js";
+import { forgetProblemDetails } from "./services/problem-service.js";
 
 export function registerCommands(context, provider) {
 	context.subscriptions.push(
@@ -13,7 +14,8 @@ export function registerCommands(context, provider) {
 		}),
 		vscode.commands.registerCommand("vs-leet.refresh", async () => {
 			vscode.window.showInformationMessage("Refreshing problems...");
-			await provider.cleanup();
+			forgetProblemDetails(); // problems opened again are fetched fresh too
+			provider.refreshList();
 		}),
 		vscode.commands.registerCommand("vs-leet.clearFilter", () => {
 			provider.clearFilters();
@@ -101,7 +103,7 @@ async function pickTags(provider) {
 		return;
 	}
 	const counts = new Map();
-	provider._problems.forEach((p) => p.topicTags?.forEach((t) => counts.set(t.name, (counts.get(t.name) || 0) + 1)));
+	provider._problems.forEach((p) => p.tags?.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
 	if (!counts.size) {
 		vscode.window.showWarningMessage("No tags to pick: the problem list hasn't loaded.");
 		return;

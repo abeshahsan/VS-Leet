@@ -28,7 +28,9 @@ export class BaseLeetQuery {
 		const json = await res.json().catch(() => ({}));
 		if (!res.ok) {
 			const msg = json?.errors ? JSON.stringify(json.errors) : `${res.status} ${res.statusText}`;
-			throw new Error(`LeetCode GraphQL error: ${msg}`);
+			const err = new Error(`LeetCode GraphQL error: ${msg}`);
+			err.status = res.status; // 429: too many requests
+			throw err;
 		}
 		return json;
 	}
@@ -56,7 +58,7 @@ export class ProblemListQuery extends BaseLeetQuery {
 							status
 							title
 							titleSlug
-							topicTags { name id slug }
+							topicTags { name }
 						}
 					}
 				}

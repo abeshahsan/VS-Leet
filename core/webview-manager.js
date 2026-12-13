@@ -1,9 +1,10 @@
 import * as vscode from "vscode";
 import { runLoginProcess } from "./login-manager.js";
+import { refreshSidebar } from "./auth-context.js"; // a cycle, but only used inside functions
 import { getWebviewHtml, setPanelIcon } from "./services/webview-template.js";
 import { openOrCreateSolutionFile, ensureSolutionFile } from "./services/solution-file.js";
 import { runRemote, submitSolution } from "./services/leetcode-runner.js";
-import { openProblemFromSlug, sendProblemToPage, setPageLanguage, getShownDetails, getProblemDetailsJson } from "./services/problem-service.js";
+import { openProblemFromSlug, sendProblemToPage, setPageLanguage, getShownDetails, getProblemDetailsJson, markProblemStatus } from "./services/problem-service.js";
 import logger from "./logger.js";
 import { pickSolutionDirectory } from "./utils/directory-manager.js";
 import { saveWebviewState, getWebviewState } from "./webview-serializer.js";
@@ -173,13 +174,11 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 			}
 			break;
 
-		case "login":
-			await runLoginProcess(panelInstance, context, _provider);
-			// Trigger refresh after login from webview
-			if (_provider) {
-				await vscode.commands.executeCommand("vs-leet.refreshStatus");
-			}
+		case "login": {
+			const result = await runLoginProcess(panelInstance, context, _provider);
+			if (result && _provider) await refreshSidebar(context, _provider, { signedInAs: result.username });
 			break;
+		}
 
 		case "open-solution-file": {
 			const { slug, langSlug, code } = message;
@@ -189,16 +188,22 @@ async function _handleWebviewMessage(message, panelInstance, context) {
 		}
 
 		case "run-remote": {
-			logger.info(`Received run-remote request : ${JSON.stringify(message)}`);
+			logger.info(`Run: ${message.slug} (${message.langSlug})`);
 			if (!solutionFileReady(context, panelInstance, message, "runError")) break;
 			runRemote(panelInstance, context, message);
 			break;
 		}
 
 		case "submit-code": {
-			logger.debug(`Received submit-code request : ${JSON.stringify(message)}`);
+			logger.info(`Submit: ${message.slug} (${message.langSlug})`);
 			if (!solutionFileReady(context, panelInstance, message, "submitError")) break;
-			await submitSolution(panelInstance, context, message);
+			const final = await submitSolution(panelInstance, context, message);
+			// The verdict on the sidebar row and the kept problem at once, without reloading the list
+			if (final?.state === "SUCCESS" && final.status_msg) {
+				const status = final.status_msg === "Accepted" ? "ac" : "notac";
+				_provider?.markStatus(message.slug, status);
+				markProblemStatus(message.slug, status);
+			}
 			break;
 		}
 

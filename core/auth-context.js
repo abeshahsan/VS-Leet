@@ -5,6 +5,7 @@ import logger from "./logger.js";
 import { getCookies, setCookies, setCsrfToken } from "./utils/storage-manager.js";
 import { endSession } from "./utils/session.js";
 import { clearProblemCache } from "./utils/problem-cache.js";
+import { forgetProblemDetails } from "./services/problem-service.js";
 
 // LeetCode username of the signed-in user, for "Open Profile on LeetCode".
 let currentUsername = null;
@@ -13,15 +14,20 @@ export function getUsername() {
 	return currentUsername;
 }
 
-export async function refreshSidebar(context, provider) {
+// Checks the stored login with LeetCode and sets the sidebar to match.
+// `signedInAs`: the username a sign-in has just confirmed, so LeetCode isn't asked again.
+export async function refreshSidebar(context, provider, { signedInAs } = {}) {
 	const stored_cookies = getCookies(context);
 	let loggedIn = false;
 	currentUsername = null;
 
 	if (stored_cookies) {
-		logger.info("Stored cookies found. Validating...");
-		const username = await validateCookie(stored_cookies);
-		logger.info(`Stored Cookie validation result: ${username !== null}`);
+		let username = signedInAs;
+		if (username === undefined) {
+			logger.info("Stored cookies found. Validating...");
+			username = await validateCookie(stored_cookies);
+			logger.info(`Stored Cookie validation result: ${username !== null}`);
+		}
 		if (username === null) {
 			await setCookies(context, null);
 			await setCsrfToken(context, null);
@@ -34,22 +40,21 @@ export async function refreshSidebar(context, provider) {
 	// Update context for button visibility
 	await vscode.commands.executeCommand("setContext", "vs-leet.loggedIn", loggedIn);
 
-	if (loggedIn) {
-		logger.info("User is logged in. Refreshing sidebar...");
-		await provider.cleanup();
-	} else {
-		provider.cleanup(); // also drops a list load in progress
-	}
+	// The same user's list (shown or loading) stays as it is: no reload, no redraw.
+	// At start-up the sidebar has already shown the saved list and started its update.
+	if (loggedIn && provider.keepsListFor(currentUsername)) return;
+	provider.cleanup(); // also drops a list load in progress
 }
 
+// After a sign-in (null: cancelled or already running), refresh once with the username it confirmed.
 export async function signIn(context, provider) {
-	await runLoginProcess(undefined, context, provider);
-	await refreshSidebar(context, provider);
+	const result = await runLoginProcess(undefined, context, provider);
+	if (result) await refreshSidebar(context, provider, { signedInAs: result.username });
 }
 
 export async function signInWithCookie(context, provider) {
-	await runLoginProcess(undefined, context, provider, { pasteOnly: true });
-	await refreshSidebar(context, provider);
+	const result = await runLoginProcess(undefined, context, provider, { pasteOnly: true });
+	if (result) await refreshSidebar(context, provider, { signedInAs: result.username });
 }
 
 export async function signOut(context, provider) {
@@ -60,6 +65,7 @@ export async function signOut(context, provider) {
 	await setCookies(context, null);
 	await setCsrfToken(context, null);
 	clearProblemCache(context); // holds this user's Solved / Attempted marks
+	forgetProblemDetails(); // the problems opened this session, with their marks
 
 	// Update context immediately
 	await vscode.commands.executeCommand("setContext", "vs-leet.loggedIn", false);
