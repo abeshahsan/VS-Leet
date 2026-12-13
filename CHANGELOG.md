@@ -2,7 +2,7 @@
 
 All notable changes to the VS-Leet extension will be documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-13
 
 ### Changed
 - The Problems view starts with a **Getting ready** list: sign in, and choose a solutions folder (the default or your own). Each step gets a tick when done, and the problem list shows once both are done

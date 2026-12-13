@@ -3,7 +3,7 @@
 	"publisher": "abeshahsan",
 	"displayName": "VS-Leet - LeetCode Integration",
 	"description": "Complete LeetCode integration for VS Code - Browse, solve, test, and submit coding problems directly in your editor",
-	"version": "1.1.1",
+	"version": "1.2.0",
 	"engines": {
 		"vscode": "^1.90.0"
 	},

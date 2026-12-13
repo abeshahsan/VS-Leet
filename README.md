@@ -52,13 +52,22 @@ Each build is kept in the [`releases`](https://github.com/abeshahsan/VS-Leet/tre
 
 ## Known Limitations
 
-- Sign-in opens Microsoft Edge or Google Chrome. If neither is available (for example in a remote window), you can paste the LeetCode cookie from your own browser instead. You can also choose this directly with **VS-Leet: Sign In with Cookie**
+- Sign-in opens Microsoft Edge, Google Chrome or Brave, in a fresh profile of its own. If none of them is available (for example in a remote window), you can paste the LeetCode cookie from your own browser instead. You can also choose this directly with **VS-Leet: Sign In with Cookie**
 - Some premium LeetCode features may not be available
 - Submission feedback depends on LeetCode server response times
 
 ---
 
 ## Release Notes
+
+### 1.2.0
+- Faster start-up and problem list; the list is kept and updated in the background
+- Sign-in through Edge, Chrome or Brave without extra downloads (package 0.1 MB instead of 3.5 MB)
+- Your sign-in is stored encrypted in the system keychain
+- Starting offline keeps you signed in and shows "You are offline"
+- Faster Run and Submit results
+
+See CHANGELOG.md for the full list.
 
 ### 1.0.3
 - Improved login flow stability

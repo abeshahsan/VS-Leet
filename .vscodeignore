@@ -41,3 +41,6 @@ extension.js
 output-logger.js
 core/**
 models/**
+
+# Maintainer notes, not for the package
+RELEASING.md
