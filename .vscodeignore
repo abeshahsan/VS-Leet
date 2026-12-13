@@ -8,10 +8,8 @@
 .git/**
 .github/**
 
-# Exclude root node_modules - everything is bundled except playwright-core
-# (external in esbuild.config.mjs; it drives the installed Edge/Chrome for sign-in)
+# Exclude root node_modules - everything is bundled into dist/extension.js
 node_modules/**
-!node_modules/playwright-core/**
 
 .parcel-cache/**
 **/.parcel-cache/**

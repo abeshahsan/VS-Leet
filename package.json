@@ -351,6 +351,20 @@
 						"Elixir"
 					],
 					"description": "The language every problem opens in. Picking another language on a problem page changes that problem only."
+				},
+				"vs-leet.listUpdateHours": {
+					"type": "number",
+					"default": 1,
+					"minimum": 0,
+					"maximum": 24,
+					"description": "While VS Code stays open, the problem list is updated from LeetCode in the background every this many hours (it is also updated at every start). If the sidebar is hidden then, the update waits until you open it. 0 turns it off."
+				},
+				"vs-leet.listParallelRequests": {
+					"type": "integer",
+					"default": 24,
+					"minimum": 1,
+					"maximum": 50,
+					"description": "How many requests for the problem list run at the same time (LeetCode sends 100 problems per request, about 42 requests for the whole list). Higher loads the list faster, but LeetCode may then refuse some requests for a moment; VS-Leet tries those again."
 				}
 			}
 		},
@@ -375,10 +389,5 @@
 		"esbuild": "^0.27.2",
 		"eslint": "^9.36.0",
 		"sharp": "^0.34.5"
-	},
-	"dependencies": {
-		"node-fetch": "^3.3.2",
-		"playwright-core": "^1.66.0",
-		"winston": "^3.18.3"
 	}
 }
